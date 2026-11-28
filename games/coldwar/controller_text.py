@@ -11,6 +11,7 @@ import game_paths
 
 HERE = Path(__file__).resolve().parent
 ANCHOR = b'\t\t"russian"\r\n'
+PROFILE_BUILDS = {"26977018", "26995703"}
 FIELDS = {
     "title": "克里姆林宫危机：冷战", "click": "点击", "rclick": "右键点击",
     "event": "打开事件", "pause": "暂停", "quicksave": "快速存档",
@@ -48,12 +49,12 @@ def block(name, original):
 
 
 def manage(game_dir, build, action):
-    if str(build) != "26977018" and action != "restore":
+    if str(build) not in PROFILE_BUILDS and action != "restore":
         return
     if action not in {"preflight", "verify", "install", "restore"}:
         raise ValueError("无法识别手柄布局操作。")
     folder = Path(game_dir or game_paths.game_dir("steam_input/steam_input_manifest.vdf")) / "steam_input"
-    if not folder.exists() and str(build) != "26977018":
+    if not folder.exists() and str(build) not in PROFILE_BUILDS:
         return
     records = json.loads((HERE / "controller-profiles.json").read_text("utf8"))
     pending = []
@@ -65,7 +66,11 @@ def manage(game_dir, build, action):
                 or getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             skipped.append(name)
             continue
-        content = path.read_bytes()
+        raw = path.read_bytes()
+        # 26995703 ships eight profiles with LF and one with CRLF. Verify the same
+        # authenticated bindings, then write back in the file's original format.
+        lf_only = b"\r" not in raw
+        content = raw.replace(b"\n", b"\r\n") if lf_only else raw
         digest = hashlib.sha256(content).hexdigest()
         if digest not in (original_sha, localized_sha):
             skipped.append(name)
@@ -84,7 +89,9 @@ def manage(game_dir, build, action):
             continue
         if hashlib.sha256(updated).hexdigest() != target:
             raise ValueError(f"手柄布局生成后的校验失败：{name}")
-        pending.append((path, digest, updated))
+        if lf_only:
+            updated = updated.replace(b"\r\n", b"\n")
+        pending.append((path, hashlib.sha256(raw).hexdigest(), updated))
     for path, expected, content in pending:
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"手柄布局在安装过程中发生变化，请重试：{path.name}")

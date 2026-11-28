@@ -24,18 +24,24 @@ import game_paths
 import display_layout
 import runtime_ui
 import controller_text
+import achievement_language
 
 MOD = "zhcn-coldwar-local"
 ORIGINAL_ID = "114514"
 ITEM = "3523398274"
 GAME = "1922740"
-BUILD = "26977018"
+BUILD = "26995703"
+NOV26_BUILD = "26977018"
 ECONOMY_BUILD = "26955082"
 PLANETARIUM_BUILD = "26891377"
 LEGACY_BUILD = "26243566"
 RESOURCE = Path("CrisisInTheKremlin2_Data/resources.assets")
 LANGUAGES = {
     BUILD: {
+        "en": (8212652, 4054034, "76cb8140dd4604e74c14770a1a21ea8d51f93d10ffeaea186b978a53b85f17d6"),
+        "ru": (1351596, 6320820, "d85e74b594a8081c54f643dd0dd833ec772c1a182400d6a7bd389a73995e4a28"),
+    },
+    NOV26_BUILD: {
         "en": (8212652, 4054034, "67e4382b30ab5853e491c511601158d44589c15e1a776fb942f28a844b9b91d2"),
         "ru": (1351596, 6320819, "b12dcf10aedff377921f0869e981ba688c2576c8277f3c6d14e03d1a1f4da74f"),
     },
@@ -68,12 +74,17 @@ V123_OUTPUT = {
 LEGACY_XML = "35d22fb940414f1b27c14734684f030c93d9b1b4f60a4bf344d82699586c8a5e"
 PLANETARIUM_XML = "26920b91549bf9d8f025c7da05a26c6d6a7d8a118b886d9c306c55df9ed2cda1"
 V125_XML = "18648adc8d6f4c405a8320cc89efe78bad3f1e702dafadcef830462d50bcf820"
-RELEASE_XML = "527f148b428758c0de0f6e4218e998d1971488cb41c20eb88508c4352c59c37f"
+V126_XML = "527f148b428758c0de0f6e4218e998d1971488cb41c20eb88508c4352c59c37f"
 ECONOMY_XML = "bcd572c7a596ff388840336d6cadc59e8afff44bb970b70acb77cd7925919dce"
-GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML,
-               V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD], PLANETARIUM_XML,
-               V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, V125_XML, RELEASE_XML)
-OUTPUT_XML = {BUILD: RELEASE_XML, ECONOMY_BUILD: ECONOMY_XML, PLANETARIUM_BUILD: PLANETARIUM_XML, LEGACY_BUILD: LEGACY_XML}
+LEGACY_REVIEWED = "49b1fb060a15a1645c6ae62388ced2ada55da8b7cb6af80d2a912aa83779dfd1"
+PLANETARIUM_CLEAN = "7d882098f34176be6e4780e25bfe1ab90996695793deaa3005b309e51b735993"
+ECONOMY_CLEAN = "2e15a7bc4c6487150aeecb6f842b8f69e0ff09c2c74986a8453104ee23f22619"
+NOV26_XML = "76a61af6ed6edc34e00b5662c490dc297605613bfe5cf3caed7849cd9be50616"
+RELEASE_XML = "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"
+GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
+               V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD], PLANETARIUM_XML, PLANETARIUM_CLEAN,
+               V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN, V125_XML, V126_XML, NOV26_XML, RELEASE_XML)
+OUTPUT_XML = {BUILD: RELEASE_XML, NOV26_BUILD: NOV26_XML, ECONOMY_BUILD: ECONOMY_CLEAN, PLANETARIUM_BUILD: PLANETARIUM_CLEAN, LEGACY_BUILD: LEGACY_REVIEWED}
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -113,7 +124,7 @@ def language_data(game=None, language="en"):
 
 def check_font_build(asset, build):
     expected = {LEGACY_BUILD:font_patch.PREVIOUS, PLANETARIUM_BUILD:font_patch.INTERIM,
-                ECONOMY_BUILD:font_patch.ECONOMY, BUILD:font_patch.CURRENT}
+                ECONOMY_BUILD:font_patch.ECONOMY, NOV26_BUILD:font_patch.NOV26, BUILD:font_patch.CURRENT}
     with asset.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     ensure(font_patch.asset_layout(digest) == expected[build],
@@ -231,7 +242,15 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if build == BUILD and current == V125_XML:
+    # Later depots reuse the published preceding generation as their base. Country labels
+    # already corrected there can be carried forward without reintroducing their old suffixes.
+    current = {LEGACY_REVIEWED: LEGACY_XML, PLANETARIUM_CLEAN: PLANETARIUM_XML, ECONOMY_CLEAN: ECONOMY_XML,
+               NOV26_XML: V126_XML}.get(current, current)
+    same_depot_release = ((build == LEGACY_BUILD and current == LEGACY_XML)
+                          or (build == PLANETARIUM_BUILD and current == PLANETARIUM_XML)
+                          or (build == ECONOMY_BUILD and current == ECONOMY_XML))
+    recent = build in (NOV26_BUILD, BUILD)
+    if same_depot_release or (recent and current in (V125_XML, V126_XML)):
         result = xml
     elif current in (V122_OUTPUT.get(build), V123_OUTPUT.get(build)):
         result = xml
@@ -246,11 +265,11 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         else:
             source = xml if current in (V123_OUTPUT[LEGACY_BUILD], LEGACY_XML) else legacy_text(xml)
             updates = read_json(HERE / "game1257.zh-CN.json")
-        if build in (ECONOMY_BUILD, BUILD) and not from_economy:
+        if build in (ECONOMY_BUILD, NOV26_BUILD, BUILD) and not from_economy:
             for key in HOTFIX_REMOVED:
                 updates.pop(key, None)
             updates.update(read_json(HERE / "game1258.zh-CN.json"))
-        if build == BUILD:
+        if recent:
             latest = read_json(HERE / "build26977018.zh-CN.json")
             key = "/patchnotes/patch_1_2_5_7_text"
             correction = latest.get(key)
@@ -262,12 +281,50 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
                 latest[key] = "|".join(original_notes)
             updates.update(latest)
         result = merge_language(english, source, updates)
-    if current != V125_XML:
+    if current not in (V125_XML, V126_XML, NOV26_XML):
         result = release_edits(result)
-    if build == BUILD:
-        result = review_current(result, english)
+    if recent:
+        if current not in (V126_XML, NOV26_XML):
+            result = review_current(result, english)
+        result = review_achievements_settings(result, build)
+    result = review_condition_labels(result, build)
     ensure(sha(result) == expected, "生成的本版中文指纹不符。")
     return result
+
+
+def review_condition_labels(xml, build):
+    root = ET.fromstring(xml)
+    # These suffixes were added to localized player-country components by this patch.
+    # On the four newer depots the game picks only the Latin fragment as the name.
+    # The oldest depot cannot display an all-Chinese short form.
+    if build != LEGACY_BUILD:
+        for node in root.findall("player_country_desc/*"):
+            if node.text:
+                node.text = re.sub(r"-[A-Z][A-Z0-9]{0,6}$", "", node.text)
+    for path, value in {
+        "conditions/hasCountryLeft0": "左翼执政（{0}）",
+        "conditions/hasCountryLeft1": "非左翼执政（{0}）",
+        "conditions/religionModif0": "主导信仰为{0}",
+        "conditions/religionModif1": "主导信仰并非{0}",
+        "conditions/groupReligion0": "主导信仰",
+        "modif_names/modif68": "主导信仰",
+        "modif_desc/modif0var5": "来自主导信仰",
+        "modif_desc/modif68": "主导信仰状态：",
+        "modif_desc/modif68var5": "斯拉夫本土信仰",
+    }.items():
+        node = root.find(path)
+        if node is not None:
+            node.text = value
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def review_achievements_settings(xml, build):
+    root = ET.fromstring(xml)
+    root.find("achievements_window/session_no_game").text = "进入对局可查看已满足的条件"
+    root.find("settings/language").text = "游戏语言"
+    if build == BUILD:
+        root.find("settings/modif_level_table").text = "显示各级修正效果说明"
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 ENCYCLOPEDIA = {"positions_wiki", "char_wiki_links", "decision_wiki_links", "doctrine_wiki_links"}
@@ -474,6 +531,7 @@ def run(args):
             display_layout.manage(args.game_dir, build, "restore")
             font_patch.manage(asset, root, "restore")
             write_pref(restore_pref(state))
+            achievement_language.manage("restore", args.game_dir, root, build, REGKEY, state_file, state)
             if folder.exists():
                 for name in OWN_FILES:
                     (folder / name).unlink()
@@ -550,6 +608,10 @@ def run(args):
                 write_pref(encoded(desired))
             del state["pending_activation"]
             font_patch.replace_atomic(state_file, json_bytes(state))
+        _, active = read_pref()
+        if any(row["id"] == MOD and row["isLoaded"] for row in active):
+            game = args.game_dir or game_paths.game_dir(RESOURCE)
+            achievement_language.manage("install", game, root, build, REGKEY, state_file, state)
 
 if __name__ == "__main__":
     argp = argparse.ArgumentParser(description=__doc__)

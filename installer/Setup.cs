@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("克里姆林宫危机：冷战 简体中文汉化补丁")]
 [assembly: AssemblyProduct("克里姆林宫危机：冷战 简体中文汉化补丁")]
-[assembly: AssemblyVersion("1.2.6.0")]
+[assembly: AssemblyVersion("1.2.7.0")]
 
 internal sealed class Payload : IDisposable
 {
@@ -143,7 +143,7 @@ internal sealed class Installer : Form
             Text = "克里姆林宫危机：冷战", AutoSize = true, Anchor = AnchorStyles.Left,
             Font = new Font(Font.FontFamily, 16, FontStyle.Bold)
         };
-        version.Text = "汉化 v1.2.6　·　支持游戏 1.2.5.6 – 1.2.5.8";
+        version.Text = "汉化 v1.2.7　·　支持游戏 1.2.5.6 – 1.2.5.8";
         version.AutoSize = true;
         version.Anchor = AnchorStyles.Left;
         panel.Controls.Add(title,0,0); panel.SetColumnSpan(title,2);
@@ -212,9 +212,9 @@ internal sealed class Installer : Form
             });
             game = found.Item1;
             path.Text = game;
-            version.Text = "汉化 v1.2.6　·　本机 " +
+            version.Text = "汉化 v1.2.7　·　本机 " +
                            (found.Item2 == "unknown" ? "未读到构建号" : found.Item2);
-            status.Text = found.Item2 != "unknown" && found.Item2 != "26977018" && found.Item2 != "26955082" && found.Item2 != "26891377" && found.Item2 != "26243566"
+            status.Text = found.Item2 != "unknown" && found.Item2 != "26995703" && found.Item2 != "26977018" && found.Item2 != "26955082" && found.Item2 != "26891377" && found.Item2 != "26243566"
                 ? "游戏构建与适配版本不同。安装前会核对文件，请留意兼容性提示。"
                 : "已找到游戏。可安装汉化，或核验现有安装。";
         }
@@ -242,14 +242,17 @@ internal sealed class Installer : Form
         status.Text = action == "install" ? "正在安装，请稍候…" : action == "verify" ? "正在核验汉化…" : "正在还原…";
         try
         {
+            string languageHint = null;
             await Task.Run(delegate {
                 payload.Run(action,game,delegate(string line) {
+                    if (line.StartsWith("成就卡仍显示外文时", StringComparison.Ordinal)) languageHint = line;
                     BeginInvoke((Action)delegate { status.Text = line; });
                 });
                 if (action == "install") payload.Run("verify",game,null);
             });
             string message = action == "install" ? "汉化已安装并核验。现在可从 Steam 启动游戏。" : action == "verify" ? "核验通过，汉化文件完整。" : "已还原。";
             status.Text = message;
+            if (languageHint != null) message += Environment.NewLine + Environment.NewLine + languageHint;
             MessageBox.Show(this,message,Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
         catch (Exception ex)

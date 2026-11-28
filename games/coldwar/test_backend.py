@@ -68,9 +68,33 @@ class PortableBackendTests(unittest.TestCase):
             return edits.copy() if path.name == "build26977018.zh-CN.json" else {}
         with mock.object(patch,"read_json",side_effect=read), mock.object(patch,"ECONOMY_XML",old_sha), \
                 mock.object(patch,"GENERATIONS",(old_sha,new_sha)), mock.dict(patch.OUTPUT_XML,{patch.BUILD:new_sha}), \
+                mock.object(patch, "review_achievements_settings", side_effect=lambda xml, build: xml), \
                 mock.object(patch,"legacy_text",return_value=base), mock.object(patch,"release_edits",side_effect=lambda xml:xml):
             for source in (base,old,expected):
                 self.assertEqual(patch.render_text(source,patch.BUILD,new_source),expected)
+
+    def test_condition_arguments_and_other_names_survive_country_cleanup(self):
+        source = """<t><player_country_desc><union>联盟-U</union><compound>立陶宛－白俄罗斯-LBR</compound>
+        <republic_of_country>{0}-REP</republic_of_country></player_country_desc>
+        <conditions><religionModif0>国教{0}</religionModif0><state_religion>国教</state_religion></conditions></t>""".encode()
+        for build in (patch.LEGACY_BUILD, patch.NOV26_BUILD, patch.BUILD):
+            output = patch.ET.fromstring(patch.review_condition_labels(source, build))
+            suffixes = build == patch.LEGACY_BUILD
+            self.assertEqual(output.findtext("player_country_desc/union"), "联盟-U" if suffixes else "联盟")
+            self.assertEqual(output.findtext("player_country_desc/compound"), "立陶宛－白俄罗斯-LBR" if suffixes else "立陶宛－白俄罗斯")
+            self.assertEqual(output.findtext("player_country_desc/republic_of_country"), "{0}-REP" if suffixes else "{0}")
+            self.assertEqual(output.findtext("conditions/religionModif0"), "主导信仰为{0}")
+            self.assertEqual(output.findtext("conditions/state_religion"), "国教")
+
+    def test_compact_header_and_settings_preserve_their_builds(self):
+        source = "<t><achievements_window><session_no_game>旧说明</session_no_game></achievements_window><settings><language>语言（English 为中文）</language><modif_level_table>旧设置</modif_level_table></settings></t>".encode()
+        for build in (patch.NOV26_BUILD, patch.BUILD):
+            result = patch.review_achievements_settings(source, build)
+            self.assertEqual(result, patch.review_achievements_settings(result, build))
+            tree = patch.ET.fromstring(result)
+            self.assertEqual(tree.findtext("achievements_window/session_no_game"), "进入对局可查看已满足的条件")
+            self.assertEqual(tree.findtext("settings/modif_level_table"),
+                             "显示各级修正效果说明" if build == patch.BUILD else "旧设置")
 
     def test_merge_uses_current_tree_indexed_leaves_and_new_attributes(self):
         old = b'<t><s><slot id="old">a</slot><slot>b</slot><obsolete>x</obsolete></s></t>'
@@ -255,6 +279,8 @@ class RealUpgradeTests(unittest.TestCase):
             (game_copy / patch.RESOURCE).write_bytes((game / patch.RESOURCE).read_bytes())
             level = patch.RESOURCE.with_name("level3")
             (game_copy/level).write_bytes((game/level).read_bytes())
+            card_scene = patch.display_layout.CARD_FILE
+            shutil.copyfile(game/card_scene, game_copy/card_scene)
             managed = patch.runtime_ui.FILE.parent
             shutil.copytree(game/managed,game_copy/managed)
             signature = patch.runtime_ui.SIGNATURE

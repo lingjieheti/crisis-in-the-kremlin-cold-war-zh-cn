@@ -65,6 +65,7 @@ class ControllerTests(unittest.TestCase):
             folder.mkdir()
             records = {}
             targets = {}
+            originals = {}
             for name in names:
                 block = controller.block(name, original)
                 result = original.replace(controller.ANCHOR, block + controller.ANCHOR)
@@ -72,8 +73,11 @@ class ControllerTests(unittest.TestCase):
                 self.assertIn("按住快速存档".encode() if "neptune" in name else "快速存档".encode(), block)
                 self.assertEqual("触控板移动光标".encode() in block, "xbox" not in name)
                 records[name] = (sha(original), sha(result))
-                targets[name] = result
-                (folder / name).write_bytes(original)
+                # A single Steam installation can contain both line endings.
+                is_lf = "neptune" not in name
+                targets[name] = result.replace(b"\r\n", b"\n") if is_lf else result
+                originals[name] = original.replace(b"\r\n", b"\n") if is_lf else original
+                (folder / name).write_bytes(originals[name])
             (game / "controller-profiles.json").write_text(json.dumps(records), "utf8")
             with mock.object(controller, "HERE", game):
                 for action in ("preflight", "install", "install", "verify"):
@@ -83,7 +87,8 @@ class ControllerTests(unittest.TestCase):
                 (folder/names[-1]).write_bytes(custom)
                 controller.manage(game, patch.BUILD, "restore")
                 self.assertEqual((folder/names[-1]).read_bytes(), custom)
-                self.assertEqual((folder/names[0]).read_bytes(), original)
+                for name in names[:-1]:
+                    self.assertEqual((folder / name).read_bytes(), originals[name])
                 with self.assertRaisesRegex(ValueError, "重新安装"):
                     controller.manage(game, patch.BUILD, "verify")
 

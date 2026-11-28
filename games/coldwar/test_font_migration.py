@@ -31,7 +31,12 @@ class FontMigration(unittest.TestCase):
             scene = root / display_layout.FILE
             scene.parent.mkdir()
             scene.write_bytes(raw)
+            card = root / display_layout.CARD_FILE
+            if build in display_layout.CARD_SCENES:
+                card.write_bytes((Path(game) / display_layout.CARD_FILE).read_bytes())
             display_layout.manage(root, build, 'restore')
+            if build in display_layout.CARD_SCENES:
+                self.assertEqual(font.digest(card.read_bytes()), display_layout.CARD_SCENES[build][1])
             stock = scene.read_bytes()
             with self.assertRaises(ValueError):
                 display_layout.manage(root, build, 'verify')
@@ -48,7 +53,7 @@ class FontMigration(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_GAME'), 'set COLDWAR_TEST_GAME to the newest Steam copy')
     def test_new_resolution_selector(self):
-        self.check_real_display_settings(os.environ['COLDWAR_TEST_GAME'], '26977018')
+        self.check_real_display_settings(os.environ['COLDWAR_TEST_GAME'], '26995703')
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_INTERIM_GAME'), 'set COLDWAR_TEST_INTERIM_GAME to the intermediate Steam copy')
     def test_intermediate_resolution_selector(self):

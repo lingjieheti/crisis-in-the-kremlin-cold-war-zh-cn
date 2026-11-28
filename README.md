@@ -6,7 +6,9 @@
 
 首次安装如缺少社区翻译底包，请保持 Steam 已登录，安装器会请求 Steam 下载。也可手动选择目录。游戏更新后，可点 **核验汉化** 检查当前安装。需要恢复原版时，点击 **还原原版**。
 
-本版适配 Steam Windows **1.2.5.8 热修（构建 26977018）**。本次校订 110 条游戏文本，恢复 188 个百科入口，并为 Steam Deck 等八种默认手柄布局和动作清单补入 127 项中文。较早构建 26955082、26891377、26243566 仍可安装与还原。[v1.2.6 修订和验证记录](games/coldwar/COMMUNITY-1.2.6.md) · [模组编辑器中英俄对照](docs/mod-editor-zh.md) · [逐文件文字覆盖](docs/resource-coverage.md) · [技术说明](games/coldwar/README.md)
+本版适配 Steam Windows **1.2.5.8 热修（构建 26995703）**。修复成就卡显示英文、115% 字号截尾以及决议页国名显示为“U”的问题，并校订主导信仰条件和新版手柄布局。另支持构建 26977018、26955082、26891377 和 26243566。[v1.2.7 修订与实测](games/coldwar/COMMUNITY-1.2.7.md) · [模组编辑器中英俄对照](docs/mod-editor-zh.md) · [技术说明](games/coldwar/README.md)
+
+如果成就卡仍是外文，可按游戏中的语言选项切换并重启。[成就显示设置](games/coldwar/README.md#选择简体中文)
 
 <details>
 <summary>从源码构建安装程序</summary>
