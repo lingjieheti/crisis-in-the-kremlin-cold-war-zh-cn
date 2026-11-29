@@ -80,11 +80,22 @@ LEGACY_REVIEWED = "49b1fb060a15a1645c6ae62388ced2ada55da8b7cb6af80d2a912aa83779d
 PLANETARIUM_CLEAN = "7d882098f34176be6e4780e25bfe1ab90996695793deaa3005b309e51b735993"
 ECONOMY_CLEAN = "2e15a7bc4c6487150aeecb6f842b8f69e0ff09c2c74986a8453104ee23f22619"
 NOV26_XML = "76a61af6ed6edc34e00b5662c490dc297605613bfe5cf3caed7849cd9be50616"
-RELEASE_XML = "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"
+V127_OUTPUT = {LEGACY_BUILD: LEGACY_REVIEWED, PLANETARIUM_BUILD: PLANETARIUM_CLEAN,
+             ECONOMY_BUILD: ECONOMY_CLEAN, NOV26_BUILD: NOV26_XML,
+             BUILD: "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"}
+RELEASE_XML = "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae"
+OUTPUT_XML = {
+    LEGACY_BUILD: "94faa0e9ca10697ddfbc409638bd72913c0db6ac307a99f4b47da0d867c6185c",
+    PLANETARIUM_BUILD: "c24962beea9e1d0e23fee3a97ae7ce9409e9516dc43c959c8b7def876c98a28a",
+    ECONOMY_BUILD: "8cade2887c6bea2853fb8545b8fee92dd69c27250c5524c527efc72bd09fb4df",
+    NOV26_BUILD: "294ee15d4a8d01d0d95f8496536c34d65464290fa5c7e6dd8328bec33faa87b6",
+    BUILD: RELEASE_XML,
+}
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD], PLANETARIUM_XML, PLANETARIUM_CLEAN,
-               V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN, V125_XML, V126_XML, NOV26_XML, RELEASE_XML)
-OUTPUT_XML = {BUILD: RELEASE_XML, NOV26_BUILD: NOV26_XML, ECONOMY_BUILD: ECONOMY_CLEAN, PLANETARIUM_BUILD: PLANETARIUM_CLEAN, LEGACY_BUILD: LEGACY_REVIEWED}
+               OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, OUTPUT_XML[PLANETARIUM_BUILD],
+               V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
+               OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML, OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -242,6 +253,15 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
+    if current == V127_OUTPUT[build]:
+        result = review_play_labels(xml)
+        ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
+        return result
+    # An offline upgrade can also start from v1.2.8 on a preceding depot.
+    for earlier_build, digest in OUTPUT_XML.items():
+        if current == digest:
+            current = V127_OUTPUT[earlier_build]
+            break
     # Later depots reuse the published preceding generation as their base. Country labels
     # already corrected there can be carried forward without reintroducing their old suffixes.
     current = {LEGACY_REVIEWED: LEGACY_XML, PLANETARIUM_CLEAN: PLANETARIUM_XML, ECONOMY_CLEAN: ECONOMY_XML,
@@ -287,9 +307,27 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         if current not in (V126_XML, NOV26_XML):
             result = review_current(result, english)
         result = review_achievements_settings(result, build)
-    result = review_condition_labels(result, build)
+    result = review_play_labels(review_condition_labels(result, build))
     ensure(sha(result) == expected, "生成的本版中文指纹不符。")
     return result
+
+
+def review_play_labels(xml):
+    root = ET.fromstring(xml)
+    # The game appends the country/alliance after the label. Each free-standing
+    # category must also read correctly when used as a grouped requirement.
+    labels = {
+        "conditions/RelationsCountry": "【双边关系】",
+        "conditions/liberalizationAlliance": "【成员国自由化程度】",
+        "country_names/ZoneRelations1": "与西欧各国的关系",
+        "save_load_menu/filter_compatible": "其他版本",
+        "save_load_menu/filter_lasthero": "最后的英雄",
+    }
+    for path, value in labels.items():
+        node = root.find(path)
+        if node is not None:
+            node.text = value
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def review_condition_labels(xml, build):

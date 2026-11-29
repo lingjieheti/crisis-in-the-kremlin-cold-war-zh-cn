@@ -34,9 +34,14 @@ class FontMigration(unittest.TestCase):
             card = root / display_layout.CARD_FILE
             if build in display_layout.CARD_SCENES:
                 card.write_bytes((Path(game) / display_layout.CARD_FILE).read_bytes())
+            saves = root / display_layout.SAVE_FILE
+            if build in display_layout.SAVE_SCENES:
+                saves.write_bytes((Path(game) / display_layout.SAVE_FILE).read_bytes())
             display_layout.manage(root, build, 'restore')
             if build in display_layout.CARD_SCENES:
                 self.assertEqual(font.digest(card.read_bytes()), display_layout.CARD_SCENES[build][1])
+            if build in display_layout.SAVE_SCENES:
+                self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][1])
             stock = scene.read_bytes()
             with self.assertRaises(ValueError):
                 display_layout.manage(root, build, 'verify')
@@ -47,13 +52,21 @@ class FontMigration(unittest.TestCase):
             self.assertEqual(len(changed), len(stock))
             self.assertEqual(sum(a != b for a, b in zip(stock, changed)), 8)
             display_layout.manage(root, build, 'verify')
+            if build in display_layout.SAVE_SCENES:
+                self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][2])
             display_layout.manage(root, build, 'install')
             display_layout.manage(root, build, 'restore')
             self.assertEqual(scene.read_bytes(), stock)
+            if build in display_layout.SAVE_SCENES:
+                self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][1])
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_GAME'), 'set COLDWAR_TEST_GAME to the newest Steam copy')
     def test_new_resolution_selector(self):
         self.check_real_display_settings(os.environ['COLDWAR_TEST_GAME'], '26995703')
+
+    @unittest.skipUnless(os.environ.get('COLDWAR_TEST_NOV26_GAME'), 'set COLDWAR_TEST_NOV26_GAME to the 26977018 Steam copy')
+    def test_previous_save_layout(self):
+        self.check_real_display_settings(os.environ['COLDWAR_TEST_NOV26_GAME'], '26977018')
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_INTERIM_GAME'), 'set COLDWAR_TEST_INTERIM_GAME to the intermediate Steam copy')
     def test_intermediate_resolution_selector(self):

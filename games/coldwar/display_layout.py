@@ -1,6 +1,7 @@
-"""Fit the resolution selector and the achievement card title in their Unity scenes."""
+"""Fit localized settings, achievement cards, and save slots in their Unity scenes."""
 
 from pathlib import Path
+import struct
 
 import font_patch
 
@@ -37,6 +38,59 @@ CARD_SCENES = {
 # sizeDelta.y: 38 -> 43. The center and the gap above the description stay legible at 115%.
 CARD_FIELDS = ((90, 128, 192), (91, 192, 191), (98, 24, 44))
 
+SAVE_FILE = "CrisisInTheKremlin2_Data/level8"
+SAVE_SCENES = {
+    "26995703": (0, "8c30010c4c011babf850199701a6c3c13e5b158018f709a461326d93ddaa0f6e",
+                 "8036ee785013641ecbd41659d6f4a9327be7c470cd722c6f09fa3a19d42b43d3"),
+    "26977018": (0, "a98ff607248d4593a6e651b20b02c74683a8a8930d4151f3f06da7f7c9f348a5",
+                 "20a4146c6ff5cf404c3abb1835f79a16bd1fe1c04a9de32996a8af5ceb2b392b"),
+}
+# Both builds serialize the same table prefab. Columns use centered RectTransforms.
+# Each tuple contains the header and row anchoredPosition.x offsets, their original
+# center and widths, and the new center and width. sizeDelta.x follows 8 bytes later.
+SAVE_COLUMNS = (
+    (35672, 40652, -316., 201., 201., -296., 292.),  # save name
+    (44704, 37716, -160., 126., 124., -98., 94.),    # game date
+    (43152, 38148, 2., 191., 191., 56., 204.),       # leader
+    (43032, 37828, 155., 130., 115., 207., 88.),     # difficulty
+    (41168, 45036, 304., 144., 144., 305., 96.),     # save date/time
+)
+
+
+def save_fields():
+    for header, row, old_x, header_width, row_width, x, width in SAVE_COLUMNS:
+        yield header, old_x, x
+        yield row, old_x, x
+        yield header + 8, header_width, width
+        yield row + 8, row_width, width
+    # Filter label left edges stay fixed. Two pixels between adjacent click targets.
+    for pos, x in ((42212, -403.), (33060, -281.), (33628, -159.), (39476, -37.), (42908, 85.)):
+        yield pos, x, x - 2.
+        yield pos + 8, 90., 86.
+    # TextMeshPro: enable auto-sizing, set the size range, turn off wrapping.
+    # The table retains native ellipsis for exceptionally long names and save IDs.
+    for minimum, maximum, offsets in (
+        (16., 22., (54332, 52296, 53308, 52804, 61248)),
+        (14., 19., (50752, 60232, 59204, 58684, 54852)),
+        (14., 18., (57652, 47192, 48716, 53820, 58160)),
+    ):
+        for offset in offsets:
+            yield offset, 0, 1
+            yield offset + 4, 18., minimum
+            yield offset + 8, 72., maximum
+            yield offset + 52, 1, 0
+    # Leave room after each four-character date header for the active sort arrow.
+    for margin in (55008, 60388):
+        yield margin, 0., 24.
+    for anchor in (32444, 46452):
+        yield anchor, .5, .2
+        yield anchor + 8, .5, .2
+        yield anchor + 24, 14., 10.
+    # The words beside the five checkboxes are sibling TMP objects. Extend the
+    # checkbox Image's right raycast edge beneath the label without resizing its art.
+    for padding in (93432, 98288, 82784, 68136, 89880):
+        yield padding, 0., -90.
+
 
 def manage(game_dir, build, action):
     if str(build) == "26243566":
@@ -52,6 +106,8 @@ def manage(game_dir, build, action):
     apply(Path(game_dir) / FILE, profile, FIELDS, action, "分辨率")
     if str(build) in CARD_SCENES:
         apply(Path(game_dir) / CARD_FILE, CARD_SCENES[str(build)], CARD_FIELDS, action, "成就卡")
+    if str(build) in SAVE_SCENES:
+        apply(Path(game_dir) / SAVE_FILE, SAVE_SCENES[str(build)], save_fields(), action, "存读档")
 
 
 def apply(path, profile, fields, action, label):
@@ -72,7 +128,8 @@ def apply(path, profile, fields, action, label):
         return
     result = bytearray(source)
     for relative, before, after in fields:
-        result[start + relative] = before if restoring else after
+        value = before if restoring else after
+        struct.pack_into("<f" if isinstance(value, float) else "<B", result, start + relative, value)
     if font_patch.digest(result) != target:
         raise ValueError(f"{label}场景的写入前校验未通过。")
     font_patch.replace_atomic(path, result)
