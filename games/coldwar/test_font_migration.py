@@ -80,6 +80,27 @@ class FontMigration(unittest.TestCase):
     def test_previous_save_layout(self):
         self.check_real_display_settings(os.environ['COLDWAR_TEST_NOV26_GAME'], '26977018')
 
+    @unittest.skipUnless(os.environ.get('COLDWAR_TEST_EARLY_GAME'), 'set COLDWAR_TEST_EARLY_GAME to the 26243566 Steam copy')
+    def test_early_new_game_layout(self):
+        raw = (Path(os.environ['COLDWAR_TEST_EARLY_GAME']) / newgame_layout.FILE).read_bytes()
+        build = '26243566'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            scene = root / newgame_layout.FILE
+            scene.parent.mkdir()
+            scene.write_bytes(raw)
+            display_layout.manage(root, build, 'restore')
+            original = scene.read_bytes()
+            self.assertEqual(font.digest(original), newgame_layout.SCENES[build][0])
+            display_layout.manage(root, build, 'install')
+            display_layout.manage(root, build, 'verify')
+            display_layout.manage(root, build, 'restore')
+            self.assertEqual(scene.read_bytes(), original)
+
+    @unittest.skipUnless(os.environ.get('COLDWAR_TEST_ECONOMY_GAME'), 'set COLDWAR_TEST_ECONOMY_GAME to the 26955082 Steam copy')
+    def test_economy_new_game_layout(self):
+        self.check_real_display_settings(os.environ['COLDWAR_TEST_ECONOMY_GAME'], '26955082')
+
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_INTERIM_GAME'), 'set COLDWAR_TEST_INTERIM_GAME to the intermediate Steam copy')
     def test_intermediate_resolution_selector(self):
         self.check_real_display_settings(os.environ['COLDWAR_TEST_INTERIM_GAME'], '26891377')
