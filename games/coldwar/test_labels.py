@@ -13,7 +13,8 @@ class DisplayLabels(unittest.TestCase):
     def test_event_categories_and_save_filters_survive_repeated_review(self):
         xml = b"""<root><conditions><RelationsCountry/><liberalizationAlliance/></conditions>
           <country_names><ZoneRelations1/><ZoneRelations2>untouched</ZoneRelations2></country_names>
-          <save_load_menu><filter_compatible/><filter_lasthero/></save_load_menu></root>"""
+          <save_load_menu><filter_compatible/><filter_lasthero/></save_load_menu>
+          <gamestart><last_hero_desc/></gamestart></root>"""
         revised = patch.review_play_labels(xml)
         self.assertEqual(patch.review_play_labels(revised), revised)
         root = ET.fromstring(revised)
@@ -22,6 +23,7 @@ class DisplayLabels(unittest.TestCase):
         self.assertEqual(root.findtext("country_names/ZoneRelations2"), "untouched")
         self.assertEqual(root.findtext("save_load_menu/filter_compatible"), "其他版本")
         self.assertEqual(root.findtext("save_load_menu/filter_lasthero"), "最后的英雄")
+        self.assertEqual(root.findtext("gamestart/last_hero_desc"), "每局只保留一份存档。手动或自动保存都会覆盖本局旧档。")
 
     def test_reviewed_semantics(self):
         edits = patch.read_json(patch.HERE/"review-1.2.3.zh-CN.json")

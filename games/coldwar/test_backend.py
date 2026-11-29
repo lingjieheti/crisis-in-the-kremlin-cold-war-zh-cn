@@ -283,6 +283,8 @@ class RealUpgradeTests(unittest.TestCase):
             shutil.copyfile(game/card_scene, game_copy/card_scene)
             save_scene = patch.display_layout.SAVE_FILE
             shutil.copyfile(game/save_scene, game_copy/save_scene)
+            new_game = patch.display_layout.newgame_layout.FILE
+            shutil.copyfile(game / new_game, game_copy / new_game)
             managed = patch.runtime_ui.FILE.parent
             shutil.copytree(game/managed,game_copy/managed)
             signature = patch.runtime_ui.SIGNATURE

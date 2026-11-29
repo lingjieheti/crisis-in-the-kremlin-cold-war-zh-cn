@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import font_patch as font
 import display_layout
+import newgame_layout
 
 
 class FontMigration(unittest.TestCase):
@@ -16,11 +17,17 @@ class FontMigration(unittest.TestCase):
             scene = root / display_layout.FILE
             scene.parent.mkdir()
             scene.write_bytes(b"unrecognized scene")
+            new_game = root / newgame_layout.FILE
+            new_game.write_bytes(b"unrecognized new game scene")
             for action in ('preflight', 'install', 'verify', 'restore'):
-                display_layout.manage(root, '26243566', action)
                 with self.assertRaises(ValueError):
-                    display_layout.manage(root, '26955082', action)
+                    display_layout.apply(scene, display_layout.SCENES['26955082'],
+                                         display_layout.FIELDS, action, "分辨率")
+                for build in ('26243566', '26955082'):
+                    with self.assertRaises(ValueError):
+                        display_layout.manage(root, build, action)
             self.assertEqual(scene.read_bytes(), b"unrecognized scene")
+            self.assertEqual(new_game.read_bytes(), b"unrecognized new game scene")
 
     def check_real_display_settings(self, game, build):
         raw = (Path(game) / display_layout.FILE).read_bytes()
@@ -31,6 +38,8 @@ class FontMigration(unittest.TestCase):
             scene = root / display_layout.FILE
             scene.parent.mkdir()
             scene.write_bytes(raw)
+            new_game = root / newgame_layout.FILE
+            new_game.write_bytes((Path(game) / newgame_layout.FILE).read_bytes())
             card = root / display_layout.CARD_FILE
             if build in display_layout.CARD_SCENES:
                 card.write_bytes((Path(game) / display_layout.CARD_FILE).read_bytes())
@@ -38,6 +47,7 @@ class FontMigration(unittest.TestCase):
             if build in display_layout.SAVE_SCENES:
                 saves.write_bytes((Path(game) / display_layout.SAVE_FILE).read_bytes())
             display_layout.manage(root, build, 'restore')
+            self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][0])
             if build in display_layout.CARD_SCENES:
                 self.assertEqual(font.digest(card.read_bytes()), display_layout.CARD_SCENES[build][1])
             if build in display_layout.SAVE_SCENES:
@@ -52,10 +62,12 @@ class FontMigration(unittest.TestCase):
             self.assertEqual(len(changed), len(stock))
             self.assertEqual(sum(a != b for a, b in zip(stock, changed)), 8)
             display_layout.manage(root, build, 'verify')
+            self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][1])
             if build in display_layout.SAVE_SCENES:
                 self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][2])
             display_layout.manage(root, build, 'install')
             display_layout.manage(root, build, 'restore')
+            self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][0])
             self.assertEqual(scene.read_bytes(), stock)
             if build in display_layout.SAVE_SCENES:
                 self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][1])

@@ -4,6 +4,7 @@ from pathlib import Path
 import struct
 
 import font_patch
+import newgame_layout
 
 
 FILE = "CrisisInTheKremlin2_Data/level3"
@@ -93,17 +94,18 @@ def save_fields():
 
 
 def manage(game_dir, build, action):
-    if str(build) == "26243566":
-        return
-    profile = SCENES.get(str(build))
-    if profile is None:
+    build = str(build)
+    if build not in newgame_layout.SCENES:
         raise ValueError("此游戏构建没有经过校验的显示设置布局。")
     if action not in ("install", "preflight", "restore", "verify"):
         raise ValueError("无法识别显示设置布局操作。")
     if game_dir is None:
         import game_paths
         game_dir = game_paths.game_dir(FILE)
-    apply(Path(game_dir) / FILE, profile, FIELDS, action, "分辨率")
+    newgame_layout.manage(Path(game_dir), build, action)
+    if build == "26243566":
+        return
+    apply(Path(game_dir) / FILE, SCENES[build], FIELDS, action, "分辨率")
     if str(build) in CARD_SCENES:
         apply(Path(game_dir) / CARD_FILE, CARD_SCENES[str(build)], CARD_FIELDS, action, "成就卡")
     if str(build) in SAVE_SCENES:

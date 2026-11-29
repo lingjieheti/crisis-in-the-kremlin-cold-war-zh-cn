@@ -83,19 +83,27 @@ NOV26_XML = "76a61af6ed6edc34e00b5662c490dc297605613bfe5cf3caed7849cd9be50616"
 V127_OUTPUT = {LEGACY_BUILD: LEGACY_REVIEWED, PLANETARIUM_BUILD: PLANETARIUM_CLEAN,
              ECONOMY_BUILD: ECONOMY_CLEAN, NOV26_BUILD: NOV26_XML,
              BUILD: "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"}
-RELEASE_XML = "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae"
-OUTPUT_XML = {
+V128_OUTPUT = {
     LEGACY_BUILD: "94faa0e9ca10697ddfbc409638bd72913c0db6ac307a99f4b47da0d867c6185c",
     PLANETARIUM_BUILD: "c24962beea9e1d0e23fee3a97ae7ce9409e9516dc43c959c8b7def876c98a28a",
     ECONOMY_BUILD: "8cade2887c6bea2853fb8545b8fee92dd69c27250c5524c527efc72bd09fb4df",
     NOV26_BUILD: "294ee15d4a8d01d0d95f8496536c34d65464290fa5c7e6dd8328bec33faa87b6",
+    BUILD: "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae",
+}
+RELEASE_XML = "c86c52b128585cd0bcea806223e7844f06e617889591e6bab2b96895f18b30d0"
+OUTPUT_XML = {
+    LEGACY_BUILD: "8ce4adeeb8ea0eb0f8a663fae1f0076d284eb10c4115b26c5b38196ee4395210",
+    PLANETARIUM_BUILD: "48b4506c010501a6eb8c695e29c877ca7b1792a0eb57032998de40350059a19f",
+    ECONOMY_BUILD: "5665b20a88c6596b2b96e99bd4030ff8d1e27e0f2b21ec12116b4b8f33384247",
+    NOV26_BUILD: "7d70970ae87d85d7618eb0ca16072341f5e8be044bae87f4339beda8dfe32d07",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML, OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -253,13 +261,13 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current == V127_OUTPUT[build]:
+    if current in (V127_OUTPUT[build], V128_OUTPUT[build]):
         result = review_play_labels(xml)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
-    # An offline upgrade can also start from v1.2.8 on a preceding depot.
+    # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current == digest:
+        if current in (digest, V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -322,6 +330,7 @@ def review_play_labels(xml):
         "country_names/ZoneRelations1": "与西欧各国的关系",
         "save_load_menu/filter_compatible": "其他版本",
         "save_load_menu/filter_lasthero": "最后的英雄",
+        "gamestart/last_hero_desc": "每局只保留一份存档。手动或自动保存都会覆盖本局旧档。",
     }
     for path, value in labels.items():
         node = root.find(path)
