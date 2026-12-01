@@ -10,6 +10,24 @@ import runtime_ui
 
 
 class DisplayLabels(unittest.TestCase):
+    def test_exchange_names_ukraine_and_keeps_the_destination_dynamic(self):
+        xml = b"<root><events><events167Answer4var0/></events></root>"
+        translated = ET.fromstring(patch.review_play_labels(xml)).findtext("events/events167Answer4var0")
+        self.assertEqual(translated.format("苏联"), "用德涅斯特河沿岸与乌克兰交换克里米亚，加告兹加入苏联")
+        self.assertEqual(translated.format("摩尔多瓦").split("，")[-1], "加告兹加入摩尔多瓦")
+
+    def test_territorial_previews_keep_the_localized_or_custom_country_name(self):
+        xml = b"""<root><conditions><CountryEnterCountry/><CountryEnterCountry_selected/>
+                  <ChangeRegion0/><NowRegion/></conditions></root>"""
+        root = ET.fromstring(patch.review_play_labels(xml))
+        for state in ("苏维埃社会主义共和国联盟", "乌克兰", "玩家自定-共和国"):
+            self.assertEqual(root.findtext("conditions/CountryEnterCountry").format("加告兹", state),
+                             f"加告兹将成为{state}的一部分")
+            self.assertEqual(root.findtext("conditions/CountryEnterCountry_selected").format("", state),
+                             f"所选国家将成为{state}的一部分")
+        self.assertEqual(root.findtext("conditions/ChangeRegion0"), "将获得")
+        self.assertEqual(root.findtext("conditions/NowRegion"), "当前所属国家")
+
     def test_event_categories_and_save_filters_survive_repeated_review(self):
         xml = b"""<root><conditions><RelationsCountry/><liberalizationAlliance/></conditions>
           <country_names><ZoneRelations1/><ZoneRelations2>untouched</ZoneRelations2></country_names>

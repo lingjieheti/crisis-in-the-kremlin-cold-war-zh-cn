@@ -90,20 +90,28 @@ V128_OUTPUT = {
     NOV26_BUILD: "294ee15d4a8d01d0d95f8496536c34d65464290fa5c7e6dd8328bec33faa87b6",
     BUILD: "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae",
 }
-RELEASE_XML = "c86c52b128585cd0bcea806223e7844f06e617889591e6bab2b96895f18b30d0"
-OUTPUT_XML = {
+V129_XML = "c86c52b128585cd0bcea806223e7844f06e617889591e6bab2b96895f18b30d0"
+V129_OUTPUT = {
     LEGACY_BUILD: "8ce4adeeb8ea0eb0f8a663fae1f0076d284eb10c4115b26c5b38196ee4395210",
     PLANETARIUM_BUILD: "48b4506c010501a6eb8c695e29c877ca7b1792a0eb57032998de40350059a19f",
     ECONOMY_BUILD: "5665b20a88c6596b2b96e99bd4030ff8d1e27e0f2b21ec12116b4b8f33384247",
     NOV26_BUILD: "7d70970ae87d85d7618eb0ca16072341f5e8be044bae87f4339beda8dfe32d07",
+    BUILD: V129_XML,
+}
+RELEASE_XML = "5fe1cf0c7dc5a2f284574ff5978b28d0cdc1e9d89a6b9de3487fcf422665dc68"
+OUTPUT_XML = {
+    LEGACY_BUILD: "3f6f5ebf552df755c110c668f51be7c0d258739c3cadebe52b7059edbe211f4c",
+    PLANETARIUM_BUILD: "df72219c6ef5363c85fb876eb503b9c54143acbee06812a5bcc66636108820cd",
+    ECONOMY_BUILD: "8f2a9de4d7dc47cf9e370514cb44d8a702ff2294fc116409734df526b0c828ef",
+    NOV26_BUILD: "271c71c6876261582a7d039419d9de94cd9e0660d645774400e5385ba5695de5",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -261,13 +269,13 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current in (V127_OUTPUT[build], V128_OUTPUT[build]):
+    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build]):
         result = review_play_labels(xml)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V128_OUTPUT[earlier_build]):
+        if current in (digest, V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -325,6 +333,11 @@ def review_play_labels(xml):
     # The game appends the country/alliance after the label. Each free-standing
     # category must also read correctly when used as a grouped requirement.
     labels = {
+        "events/events167Answer4var0": "用德涅斯特河沿岸与乌克兰交换克里米亚，加告兹加入{0}",
+        "conditions/CountryEnterCountry": "{0}将成为{1}的一部分",
+        "conditions/CountryEnterCountry_selected": "所选国家将成为{1}的一部分",
+        "conditions/ChangeRegion0": "将获得",
+        "conditions/NowRegion": "当前所属国家",
         "conditions/RelationsCountry": "【双边关系】",
         "conditions/liberalizationAlliance": "【成员国自由化程度】",
         "country_names/ZoneRelations1": "与西欧各国的关系",
