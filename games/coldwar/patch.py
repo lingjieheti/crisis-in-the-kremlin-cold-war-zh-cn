@@ -98,20 +98,28 @@ V129_OUTPUT = {
     NOV26_BUILD: "7d70970ae87d85d7618eb0ca16072341f5e8be044bae87f4339beda8dfe32d07",
     BUILD: V129_XML,
 }
-RELEASE_XML = "5fe1cf0c7dc5a2f284574ff5978b28d0cdc1e9d89a6b9de3487fcf422665dc68"
-OUTPUT_XML = {
+V1210_XML = "5fe1cf0c7dc5a2f284574ff5978b28d0cdc1e9d89a6b9de3487fcf422665dc68"
+V1210_OUTPUT = {
     LEGACY_BUILD: "3f6f5ebf552df755c110c668f51be7c0d258739c3cadebe52b7059edbe211f4c",
     PLANETARIUM_BUILD: "df72219c6ef5363c85fb876eb503b9c54143acbee06812a5bcc66636108820cd",
     ECONOMY_BUILD: "8f2a9de4d7dc47cf9e370514cb44d8a702ff2294fc116409734df526b0c828ef",
     NOV26_BUILD: "271c71c6876261582a7d039419d9de94cd9e0660d645774400e5385ba5695de5",
+    BUILD: V1210_XML,
+}
+RELEASE_XML = "a638adf4fbe85d95d72661a1ea01fe034a8f0b3d4aa96f28784d60ad8610e658"
+OUTPUT_XML = {
+    LEGACY_BUILD: "25a7887d773dcc2374aaad8b87ef3b8face9f6da3737604343edba8add98a6b7",
+    PLANETARIUM_BUILD: "42ae8ee02f3639b8c39b016151e347bcb9909e046586fe11ddef82447e06becb",
+    ECONOMY_BUILD: "54999c08b0183ef942d501a2cb4cbce4392893619ec9e2c2500ea421aaf744cb",
+    NOV26_BUILD: "a9768c2500a84e1a434b73737f268a23c25df69daa7b0732e0e6190703779aeb",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -269,13 +277,13 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build]):
+    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build]):
         result = review_play_labels(xml)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -333,6 +341,11 @@ def review_play_labels(xml):
     # The game appends the country/alliance after the label. Each free-standing
     # category must also read correctly when used as a grouped requirement.
     labels = {
+        "politics_window/optimization_tooltip_char": "人物属性加成：+{0}",
+        "politics_window/optimization_tooltip_trait": "人物特质修正：{0}",
+        "politics_window/optimization_tooltip_gain": "上月实际增量：+{0}",
+        "icon_desc/icon44": "该加盟共和国上缴的税收：-50%",
+        "icon_desc/icon45": "若该国的外交倾向不高于{2}，将在{1}个月后获得“{0}势力范围”修正",
         "events/events167Answer4var0": "用德涅斯特河沿岸与乌克兰交换克里米亚，加告兹加入{0}",
         "conditions/CountryEnterCountry": "{0}将成为{1}的一部分",
         "conditions/CountryEnterCountry_selected": "所选国家将成为{1}的一部分",

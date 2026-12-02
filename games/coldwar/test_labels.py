@@ -10,6 +10,20 @@ import runtime_ui
 
 
 class DisplayLabels(unittest.TestCase):
+    def test_ministry_signs_and_report_period_match_the_values_supplied_by_the_game(self):
+        xml = b"""<root><politics_window><optimization_tooltip_char/><optimization_tooltip_trait/>
+              <optimization_tooltip_gain/></politics_window><icon_desc><icon44/><icon45/></icon_desc></root>"""
+        root = ET.fromstring(patch.review_play_labels(xml))
+        row = root.find("politics_window")
+        self.assertEqual(row.findtext("optimization_tooltip_char").format("1.85"), "人物属性加成：+1.85")
+        for value in ("+2.5", "-1"):
+            self.assertEqual(row.findtext("optimization_tooltip_trait").format(value), f"人物特质修正：{value}")
+        self.assertEqual(row.findtext("optimization_tooltip_gain").format("0"), "上月实际增量：+0")
+        self.assertIn("该加盟共和国上缴的税收：-50%", root.findtext("icon_desc/icon44"))
+        effect = root.findtext("icon_desc/icon45").format("苏联", 6, 20)
+        for term in ("不高于20", "6个月后", "苏联势力范围"):
+            self.assertIn(term, effect)
+
     def test_exchange_names_ukraine_and_keeps_the_destination_dynamic(self):
         xml = b"<root><events><events167Answer4var0/></events></root>"
         translated = ET.fromstring(patch.review_play_labels(xml)).findtext("events/events167Answer4var0")
