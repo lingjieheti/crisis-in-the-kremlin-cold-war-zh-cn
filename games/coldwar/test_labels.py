@@ -10,6 +10,38 @@ import runtime_ui
 
 
 class DisplayLabels(unittest.TestCase):
+    def test_chinese_patchnote_headers_are_recognized_by_both_game_counters(self):
+        xml = """<root><patchnotes><sections>新增内容,问题修复</sections>
+            <text>新增内容|&lt;b&gt;&lt;/b&gt;正文A||问题修复|&lt;b&gt;&lt;/b&gt;正文B</text>
+            <patch_1_2_5_8_text>问题修复|&lt;b&gt;&lt;/b&gt;正文C</patch_1_2_5_8_text></patchnotes></root>"""
+        fixed = patch.review_play_labels(xml.encode("utf-8"))
+        root = ET.fromstring(fixed).find("patchnotes")
+        sections = root.findtext("sections").split(",")
+        for field, count in (("text", 2), ("patch_1_2_5_8_text", 1)):
+            lines = [s for s in root.findtext(field).split("|") if s]
+            header = lambda s: any(c.isupper() for c in s) and not any(c.islower() for c in s)
+            self.assertEqual([s for s in lines if header(s)], [s for s in lines if s in sections])
+            self.assertEqual(sum(not header(s) for s in lines), count)
+        self.assertEqual(patch.review_play_labels(fixed), fixed)
+
+    def test_polish_strike_resolutions_and_actor_names(self):
+        node = ET.Element("root")
+        events = ET.SubElement(node, "events")
+        for suffix in ("Title", "Strength", "Desc", "Result0", "Result3var0", "Result3var1"):
+            ET.SubElement(events, "events480" + suffix)
+        for group in ("foreign_party_names", "foreign_party_desc"):
+            ET.SubElement(ET.SubElement(node,group), "Poland_PopulistConservativeParty_3").text = "团结工会-80"
+        xml = patch.review_play_labels(ET.tostring(node, encoding="utf-8"))
+        self.assertEqual(patch.review_play_labels(xml), xml)
+        result = ET.fromstring(xml)
+        self.assertIn("生产定额", result.findtext("events/events480Result3var0"))
+        self.assertIn("新订单", result.findtext("events/events480Result3var0"))
+        self.assertIn("上台", result.findtext("events/events480Result3var1").format(*range(7)))
+        self.assertIn("尤尔奇克", result.findtext("events/events480Result0"))
+        self.assertIn("莫斯科不介入时，达到2点", result.findtext("events/events480Strength").format(1, 2))
+        for group in ("foreign_party_names", "foreign_party_desc"):
+            self.assertEqual(result.findtext(group+"/Poland_PopulistConservativeParty_3"), "团结工会80")
+
     def test_ministry_signs_and_report_period_match_the_values_supplied_by_the_game(self):
         xml = b"""<root><politics_window><optimization_tooltip_char/><optimization_tooltip_trait/>
               <optimization_tooltip_gain/></politics_window><icon_desc><icon44/><icon45/></icon_desc></root>"""

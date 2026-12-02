@@ -106,20 +106,28 @@ V1210_OUTPUT = {
     NOV26_BUILD: "271c71c6876261582a7d039419d9de94cd9e0660d645774400e5385ba5695de5",
     BUILD: V1210_XML,
 }
-RELEASE_XML = "a638adf4fbe85d95d72661a1ea01fe034a8f0b3d4aa96f28784d60ad8610e658"
-OUTPUT_XML = {
+V1211_XML = "a638adf4fbe85d95d72661a1ea01fe034a8f0b3d4aa96f28784d60ad8610e658"
+V1211_OUTPUT = {
     LEGACY_BUILD: "25a7887d773dcc2374aaad8b87ef3b8face9f6da3737604343edba8add98a6b7",
     PLANETARIUM_BUILD: "42ae8ee02f3639b8c39b016151e347bcb9909e046586fe11ddef82447e06becb",
     ECONOMY_BUILD: "54999c08b0183ef942d501a2cb4cbce4392893619ec9e2c2500ea421aaf744cb",
     NOV26_BUILD: "a9768c2500a84e1a434b73737f268a23c25df69daa7b0732e0e6190703779aeb",
+    BUILD: V1211_XML,
+}
+RELEASE_XML = "fdbdbb53ef18a48b970dfe0b52afb9266f917ab0a4df5db8ae34443a5e66e928"
+OUTPUT_XML = {
+    LEGACY_BUILD: "e73f896b4022692bdff91bb4c109d0b1896896eb6691af1fc6e86a6e803e114e",
+    PLANETARIUM_BUILD: "ebd4612ff113f3e88f1a0ce29de46f2ea4ce2d8c5e5191ea3fcb119f23429f85",
+    ECONOMY_BUILD: "a1effd43f89bdf537d8a22efdf41d4937f27f5edd0361d226716e55dc274b59f",
+    NOV26_BUILD: "4c7af9b039d91c0f4e9124f153e7e9c09d3d072c0a03050fe2e8d0d2644a423c",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -277,13 +285,13 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build]):
+    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build], V1211_OUTPUT[build]):
         result = review_play_labels(xml)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -341,6 +349,23 @@ def review_play_labels(xml):
     # The game appends the country/alliance after the label. Each free-standing
     # category must also read correctly when used as a grouped requirement.
     labels = {
+        # The document places its address at 88% of the line, splitting the
+        # Chinese address between opposite margins. Keep the native date anchor.
+        "event_document_desc/Moscow": "<pos=72%>莫斯科，克里姆林宫",
+        "events/events480Title": "“团结工会80”发起罢工",
+        "events/events480Desc": "@马里安·尤尔奇克曾领导1980年8月的什切青罢工，并签署《什切青协议》。他始终不接受圆桌会议达成的协议。不满莱赫·瓦文萨与当局妥协的工会人士聚集在他领导的“团结工会80”旗下，号召什切青和格但斯克的造船厂以及西里西亚的矿工罢工。罢工委员会要求圆桌会议后成立的{6}政府辞职。|@华沙征求我们的意见。我国驻波大使馆建议政府与尤尔奇克谈判，在工资问题上让步。克格勃准备协同波兰安全部门拘捕罢工委员会成员。瓦文萨在1981年的团结工会主席选举中击败过尤尔奇克；只要我们出资，他就愿意争取工人脱离“团结工会80”。外交部建议由波兰人自行解决。|@莫斯科要介入波兰工人与政府的争端吗？",
+        "events/events480Answer0": "建议波兰政府与尤尔奇克达成协议",
+        "events/events480Answer1": "动用克格勃镇压罢工",
+        "events/events480Answer2": "资助瓦文萨对抗尤尔奇克",
+        "events/events480Strength": "“团结工会80”实力：{0}。莫斯科不介入时，达到{1}点即可执政。",
+        "events/events480StrengthAnswers": "此前选择的影响（“工作组”、强硬派第一书记、“无产阶级”）",
+        "events/events480StrengthLiberalization": "波兰自由化程度不高于40",
+        "events/events480Outcome0": "罢工平息",
+        "events/events480Result0": "@政府与罢工委员会在什切青签署协议。造船厂工人和矿工获加薪，“团结工会80”登记为合法工会，并在物价委员会取得代表席位。|@罢工随之结束。如今，尤尔奇克在工厂集会上已经能与部长平起平坐。波兰部长们向我国大使抱怨，莫斯科建议的让步削弱了他们的威信。",
+        "events/events480Result1": "@在我国顾问协助下，波兰安全部门拘捕了什切青和格但斯克的罢工委员会成员，马里安·尤尔奇克遭到软禁。造船厂和矿山在警察看守下复工，支持罢工的独立报刊被查封。克格勃为这次行动投入了大量人力和精力。|@波兰政府感谢我们的援助。西方报刊称之为“第二次戒严”，西方各国政府要求释放被捕者。",
+        "events/events480Result2": "@经格但斯克中间人转交的资金，使团结工会地区委员会能给罢工者比尤尔奇克承诺的更多补助。莱赫·瓦文萨走访沿海造船厂，呼吁工人不要让“团结工会80”造成分裂。各地委员会相继回到瓦文萨一方，尤尔奇克在什切青只剩少数支持者。|@政府承认瓦文萨领导的团结工会是物价谈判的伙伴。我们与华沙的关系也有所改善。",
+        "events/events480Result3var0": "@“团结工会80”的罢工没有蔓延到什切青以外。格但斯克造船工人和西里西亚矿工没有响应尤尔奇克。什切青罢工委员会只争取到重新审议生产定额的承诺，便结束了罢工。|@政府承诺给什切青的造船厂下新订单。华沙赞赏我们的克制，双方关系略有改善。",
+        "events/events480Result3var1": "@“团结工会80”的罢工蔓延到波兰沿海地区和西里西亚，{6}政府辞职。马里安·尤尔奇克组建新内阁，宣布波兰是“劳动与信仰之国”，并禁止向外国人出售工厂。|@尤尔奇克不欠我们人情，但沿海造船厂离不开我们的石油和市场。新政府重申波兰的同盟义务，一开始就和莫斯科保持良好关系。西方各国政府对尤尔奇克上台反应冷淡，波兰自由派转入反对派阵营。",
         "politics_window/optimization_tooltip_char": "人物属性加成：+{0}",
         "politics_window/optimization_tooltip_trait": "人物特质修正：{0}",
         "politics_window/optimization_tooltip_gain": "上月实际增量：+{0}",
@@ -362,6 +387,23 @@ def review_play_labels(xml):
         node = root.find(path)
         if node is not None:
             node.text = value
+    # The preceding Polish event and the government party card name the same union.
+    for path in ("events/events479Result3", "foreign_party_desc/Poland_PopulistConservativeParty_3",
+                 "foreign_party_names/Poland_PopulistConservativeParty_3"):
+        item = root.find(path)
+        if item is not None and item.text:
+            item.text = item.text.replace("团结工会-80", "团结工会80")
+    notes = root.find("patchnotes")
+    if notes is not None and notes.findtext("sections"):
+        # The card counter receives no section list. It recognizes uppercase
+        # letters, while the detailed page matches the full section name.
+        marker = "<B></B>"
+        sections = notes.find("sections")
+        names = {name: marker + name for name in sections.text.split(",") if not name.startswith(marker)}
+        sections.text = ",".join(names.get(name, name) for name in sections.text.split(","))
+        for node in notes:
+            if (node.tag == "text" or node.tag.endswith("_text")) and node.text:
+                node.text = "|".join(names.get(line, line) for line in node.text.split("|"))
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
