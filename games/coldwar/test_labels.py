@@ -23,6 +23,11 @@ class DisplayLabels(unittest.TestCase):
             self.assertEqual([s for s in lines if header(s)], [s for s in lines if s in sections])
             self.assertEqual(sum(not header(s) for s in lines), count)
         self.assertEqual(patch.review_play_labels(fixed), fixed)
+        # A Steam update can merge unmarked newer entries into a previously tagged section list.
+        partial = ET.fromstring(fixed)
+        partial.find("patchnotes/patch_1_2_5_8_text").text = "问题修复|<b></b>正文C"
+        self.assertEqual(patch.review_play_labels(ET.tostring(partial, encoding="utf-8")), fixed)
+
 
     def test_polish_strike_resolutions_and_actor_names(self):
         node = ET.Element("root")

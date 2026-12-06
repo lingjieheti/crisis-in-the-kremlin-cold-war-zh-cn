@@ -114,20 +114,28 @@ V1211_OUTPUT = {
     NOV26_BUILD: "a9768c2500a84e1a434b73737f268a23c25df69daa7b0732e0e6190703779aeb",
     BUILD: V1211_XML,
 }
-RELEASE_XML = "fdbdbb53ef18a48b970dfe0b52afb9266f917ab0a4df5db8ae34443a5e66e928"
-OUTPUT_XML = {
+V1212_XML = "fdbdbb53ef18a48b970dfe0b52afb9266f917ab0a4df5db8ae34443a5e66e928"
+V1212_OUTPUT = {
     LEGACY_BUILD: "e73f896b4022692bdff91bb4c109d0b1896896eb6691af1fc6e86a6e803e114e",
     PLANETARIUM_BUILD: "ebd4612ff113f3e88f1a0ce29de46f2ea4ce2d8c5e5191ea3fcb119f23429f85",
     ECONOMY_BUILD: "a1effd43f89bdf537d8a22efdf41d4937f27f5edd0361d226716e55dc274b59f",
     NOV26_BUILD: "4c7af9b039d91c0f4e9124f153e7e9c09d3d072c0a03050fe2e8d0d2644a423c",
+    BUILD: V1212_XML,
+}
+RELEASE_XML = "ce55cacf21c346f8d0cd392de1bf22ccf95f0ce0b0cfa7836e10d29260b1c36a"
+OUTPUT_XML = {
+    LEGACY_BUILD: "dc45e5643be700f44d04dee2f5ebaa75f35ed46497eeed904f9fec051f1d879f",
+    PLANETARIUM_BUILD: "efc7d14643c218732559abf3af6d1d0e1599eeed39c2c90f384aebed4bdfa976",
+    ECONOMY_BUILD: "0cfcb8381c364acd011604e33fd2ac93b1893567e0f93423ebb3eba9ee44d8d9",
+    NOV26_BUILD: "44d1f083e93dfb14e58a361e126002f7c0acd3fc946ba427b4537d34a8ca3738",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -285,13 +293,13 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build], V1211_OUTPUT[build]):
+    if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build], V1211_OUTPUT[build], V1212_OUTPUT[build]):
         result = review_play_labels(xml)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -352,6 +360,7 @@ def review_play_labels(xml):
         # The document places its address at 88% of the line, splitting the
         # Chinese address between opposite margins. Keep the native date anchor.
         "event_document_desc/Moscow": "<pos=72%>莫斯科，克里姆林宫",
+        "events/events264Desc": "@1991年6月25日，斯洛文尼亚和克罗地亚同时宣布独立。南斯拉夫政府随即派南斯拉夫人民军进入斯洛文尼亚，试图夺回边境控制权。斯洛文尼亚国土防卫部队早有准备，组织抵抗。|@主要战斗发生在边境、布尔尼克机场附近和战略公路沿线。南斯拉夫人民军士气低落，又面临国际压力，战事仅持续十天。7月7日，双方签署《布里奥尼协议》。按照协议，人民军撤军，斯洛文尼亚宣布暂缓实施独立宣言。|@实际上，克罗地亚和斯洛文尼亚都已脱离贝尔格莱德的控制。战火逐渐转向克罗地亚境内，南斯拉夫人民军准备在以塞尔维亚人为主的克拉伊纳地区发动攻势。",
         "events/events480Title": "“团结工会80”发起罢工",
         "events/events480Desc": "@马里安·尤尔奇克曾领导1980年8月的什切青罢工，并签署《什切青协议》。他始终不接受圆桌会议达成的协议。不满莱赫·瓦文萨与当局妥协的工会人士聚集在他领导的“团结工会80”旗下，号召什切青和格但斯克的造船厂以及西里西亚的矿工罢工。罢工委员会要求圆桌会议后成立的{6}政府辞职。|@华沙征求我们的意见。我国驻波大使馆建议政府与尤尔奇克谈判，在工资问题上让步。克格勃准备协同波兰安全部门拘捕罢工委员会成员。瓦文萨在1981年的团结工会主席选举中击败过尤尔奇克；只要我们出资，他就愿意争取工人脱离“团结工会80”。外交部建议由波兰人自行解决。|@莫斯科要介入波兰工人与政府的争端吗？",
         "events/events480Answer0": "建议波兰政府与尤尔奇克达成协议",
@@ -399,7 +408,8 @@ def review_play_labels(xml):
         # letters, while the detailed page matches the full section name.
         marker = "<B></B>"
         sections = notes.find("sections")
-        names = {name: marker + name for name in sections.text.split(",") if not name.startswith(marker)}
+        names = {name.removeprefix(marker): marker + name.removeprefix(marker)
+                 for name in sections.text.split(",")}
         sections.text = ",".join(names.get(name, name) for name in sections.text.split(","))
         for node in notes:
             if (node.tag == "text" or node.tag.endswith("_text")) and node.text:
