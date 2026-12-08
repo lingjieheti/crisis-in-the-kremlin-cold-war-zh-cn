@@ -37,10 +37,18 @@ class PortableBackendTests(unittest.TestCase):
         body = doc.findtext("statistic_values_descs/" + title)
         self.assertIn("中点 60", body)
         self.assertIn("−1.1", body)
-        self.assertIn("<nobr>−1.1</nobr>", body)
+        self.assertIn("<nobr><b><size=108%>−1.1</size></b></nobr>", body)
         self.assertIn("</line-height></align>", body)
         previous = result.replace("固定后悬停".encode(), "固定后将鼠标移到链接上".encode())
         self.assertEqual(patch.review_detail_tooltips(previous, patch.BUILD), result)
+
+    def test_tooltip_values_keep_signs_percentages_and_units_together(self):
+        template = '<color=#A11325>到 1985-03-01，投入 60 点时 −1.1，成效 +7.5%。</color> 每 {0} 个月，数值 -0.2。'
+        shaped = patch.style_tooltip_values(template)
+        self.assertEqual(shaped, '<color=#A11325>到 1985-03-01，投入 <nobr>60 点</nobr>时 '
+                                '<nobr><b><size=108%>−1.1</size></b></nobr>，成效 '
+                                '<nobr><b><size=108%>+7.5%</size></b></nobr>。</color> '
+                                '每 {0} 个月，数值 <nobr><b><size=108%>−0.2</size></b></nobr>。')
 
     def test_economy_tooltip_preserves_placeholders_and_adds_service_rule_once(self):
         source = """<loc><expense_type><expense_type19>法律和秩序</expense_type19>

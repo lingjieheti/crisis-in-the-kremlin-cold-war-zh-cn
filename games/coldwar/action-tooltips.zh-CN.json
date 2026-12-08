@@ -89,7 +89,7 @@
   "decisions_window/transit_decision_in_progress": "过渡期将于 {0} 结束。",
   "diplomacy_country_icons/sanctions_lift_in_sphere": "贸易权重供参考，收支变化看下月收入预测。<br>进入我方势力范围后，制裁自动解除。",
   "diplomacy_country_icons/trade_break1": "与该国关系低于 {0} 时，协定自动终止。",
-  "diplomacy_country_icons/trade_income_change": "下月贸易收入（预计）：{0} → {1}",
+  "diplomacy_country_icons/trade_income_change": "下月贸易收入（预计）：<nobr><b><size=108%>{0} → {1}</size></b></nobr>",
   "diplomacy_country_icons/trade_limit": "贸易权重上限",
   "diplomacy_country_icons/trade_volume": "我方贸易权重合计",
   "modif_desc/decisionModifEffects": "决议“{0}”的效果",

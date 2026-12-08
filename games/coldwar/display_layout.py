@@ -49,21 +49,33 @@ SAVE_SCENES = {
 TOOLTIP_FILE = "CrisisInTheKremlin2_Data/level0"
 TOOLTIP_SCENES = {
     "26243566": (-1488, "63bace83fe48776611d47d7d2d10d1d38c10c4bb2bbb01aa3011864e12db00af",
-                        "77e89884d71c7ab18f0f26af1d6421529fccca467ff78cf762f3f38c264962ee"),
+                        "5a573ffe035a51f031cd266d4ff664de86eb5a3b6af9b6532ab5bc9a29e24661"),
     "26891377": (0, "ecac23838b731a7e597c0d8cf062e6046c28d2412013ff235f5546448f4e9283",
-                   "42de9954d6b0f20b09d2669a5b30f8b8f681fffbec6e18ab72df4954c4c1c37c"),
+                   "6e2dea46bed1b12c2fcac73268a8f5a4e868fc38b6a61e1c39a8d33f10defb36"),
     "26955082": (0, "1d48ddbc5a2ce5c103a6b26cd99fd6fcccd549c9c1704b0c942d2b128ba19e39",
-                   "80d154f5f72d20592c97646a0e6f943a7587799f068fc7c44103023ff988d4f4"),
+                   "b1338cf48f142fbc179113964810a12513dd06e76cd13c131a24dae155e3d7e2"),
     "26977018": (0, "1c6fbf5cb95a0802af75a1b339da082a9c05dc39b8867e422b16644f71a8ba17",
-                   "641d061638d411be23fd78c8f328d71358464bae3de1fe6355af19f076567242"),
+                   "e9c3736051ec1333a156b65858c02d244450c765c42621c60656174e6f8a9566"),
     "26995703": (0, "c7882f1d9906eed050a3753ece29ea2c489599a1a0a20e29e21a4e9ec8420323",
-                   "6c6b08fa5452768fdee7a151a457144da92473d988df465318809c3c0e578083"),
+                   "28ad2c0237b02f5f0eb7424db4acadd92ae86eba7b2142862c06c17c46f023c1"),
+}
+TOOLTIP_PREVIOUS = {
+    "26243566": "77e89884d71c7ab18f0f26af1d6421529fccca467ff78cf762f3f38c264962ee",
+    "26891377": "42de9954d6b0f20b09d2669a5b30f8b8f681fffbec6e18ab72df4954c4c1c37c",
+    "26955082": "80d154f5f72d20592c97646a0e6f943a7587799f068fc7c44103023ff988d4f4",
+    "26977018": "641d061638d411be23fd78c8f328d71358464bae3de1fe6355af19f076567242",
+    "26995703": "6c6b08fa5452768fdee7a151a457144da92473d988df465318809c3c0e578083",
 }
 # PopUpWindowManager's titled and titleless body templates. Pinned windows clone
-# these. Give the titled body a left edge and side padding.
-TOOLTIP_FIELDS = ((55508, 2, 1), (55520, 0., 1.5), (55528, -20., -13.),
+# these. Match Liberation Sans with its own atlas material, and retain Oswald
+# for the headings. The stock scene keeps the upper bytes of the reference IDs.
+TOOLTIP_FIELDS = ((55308, 3, 11), (55480, 25., 27.), (55500, 25., 27.),
+                  (55508, 2, 1), (55520, 0., 1.5), (55528, -20., 0.),
                   (55640, 15., 21.), (55648, 15., 21.),
-                  (58076, 0., 1.5), (58084, -20., -13.))
+                  (57864, 3, 11), (58036, 25., 28.), (58056, 25., 28.),
+                  (58076, 0., 1.5), (58084, -20., 0.))
+TOOLTIP_FONT_LOW_BYTES = {"26243566": 823 & 255, "26891377": 870 & 255,
+                          "26955082": 881 & 255, "26977018": 881 & 255, "26995703": 881 & 255}
 # Both builds serialize the same table prefab. Columns use centered RectTransforms.
 # Each tuple contains the header and row anchoredPosition.x offsets, their original
 # center and widths, and the new center and width. sizeDelta.x follows 8 bytes later.
@@ -121,7 +133,13 @@ def manage(game_dir, build, action):
         import game_paths
         game_dir = game_paths.game_dir(FILE)
     newgame_layout.manage(Path(game_dir), build, action)
-    apply(Path(game_dir) / TOOLTIP_FILE, TOOLTIP_SCENES[build], TOOLTIP_FIELDS, action, "悬停提示")
+    tooltip_profile = TOOLTIP_SCENES[build]
+    font_id = TOOLTIP_FONT_LOW_BYTES[build]
+    pin_limit = 76508 if build == "26243566" else 78636
+    tooltip_fields = TOOLTIP_FIELDS + ((55296, font_id, font_id + 2), (57852, font_id, font_id + 2),
+                                      (pin_limit - tooltip_profile[0], .8, .72))
+    apply(Path(game_dir) / TOOLTIP_FILE, tooltip_profile, tooltip_fields, action, "悬停提示",
+          previous=TOOLTIP_PREVIOUS[build])
     if build == "26243566":
         return
     apply(Path(game_dir) / FILE, SCENES[build], FIELDS, action, "分辨率")
@@ -131,11 +149,11 @@ def manage(game_dir, build, action):
         apply(Path(game_dir) / SAVE_FILE, SAVE_SCENES[str(build)], save_fields(), action, "存读档")
 
 
-def apply(path, profile, fields, action, label):
+def apply(path, profile, fields, action, label, previous=None):
     source = path.read_bytes()
     start, original, localized = profile
     checksum = font_patch.digest(source)
-    if checksum not in (original, localized):
+    if checksum not in (original, localized, previous):
         raise ValueError(f"{label}场景的校验值与当前 Steam 构建不符。")
     if action == "verify":
         if checksum != localized:
