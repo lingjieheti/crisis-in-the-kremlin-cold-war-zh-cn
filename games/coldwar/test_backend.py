@@ -22,6 +22,22 @@ import audit
 
 
 class PortableBackendTests(unittest.TestCase):
+    def test_budget_detail_links_have_independent_title_and_body(self):
+        source = """<loc><expense_type><expense_type26>服务业投入</expense_type26></expense_type>
+        <expense_desc><expense_type26_b>旧摘要</expense_type26_b></expense_desc>
+        <statistic_values_names/><statistic_values_descs/></loc>""".encode()
+        result = patch.review_detail_tooltips(source, patch.BUILD)
+        self.assertEqual(result, patch.review_detail_tooltips(result, patch.BUILD))
+        doc = patch.ET.fromstring(result)
+        title = patch.BUDGET_DETAIL_KEY + "26"
+        link = doc.findtext("expense_desc/expense_type26_b")
+        self.assertIn("<link=stat." + title + ">", link)
+        self.assertIn("旧摘要", link)
+        self.assertEqual(doc.findtext("statistic_values_names/" + title), "服务业投入 · 完整效果")
+        body = doc.findtext("statistic_values_descs/" + title)
+        self.assertIn("中点 60", body)
+        self.assertIn("−1.1", body)
+
     def test_economy_tooltip_preserves_placeholders_and_adds_service_rule_once(self):
         source = """<loc><expense_type><expense_type19>法律和秩序</expense_type19>
         <expense_type26>服务业</expense_type26></expense_type>
@@ -72,6 +88,7 @@ class PortableBackendTests(unittest.TestCase):
         with mock.object(patch,"OUTPUT_XML",hashes), mock.object(patch,"PLANETARIUM_XML",interim_sha), \
                 mock.object(patch,"GENERATIONS",(legacy_sha,interim_sha,latest_sha)), \
                 mock.object(patch,"legacy_text",return_value=legacy), mock.object(patch,"release_edits",side_effect=lambda raw:raw), \
+                mock.object(patch,"review_detail_tooltips",side_effect=lambda raw, build:raw), \
                 mock.object(patch,"read_json",side_effect=load):
             self.assertEqual(patch.render_text(legacy,patch.PLANETARIUM_BUILD,interim),chinese7)
             for source in (legacy,chinese7,chinese8):

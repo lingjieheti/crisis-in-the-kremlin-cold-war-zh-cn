@@ -30,6 +30,10 @@ DECISION_ARGS = [
 ]
 RUNTIME_FORMATS = {f"/decision_desc/decision12var{i}": Counter("{"+str(n)+"}" for n in nums)
                    for i, nums in enumerate(DECISION_ARGS)}
+# These descriptions already identify whose technology is being researched.
+# Chinese uses 本国 so a legacy country-name formatter cannot reorder the name.
+RUNTIME_FORMATS["/science_descs/tech30"] = Counter()
+RUNTIME_FORMATS["/science_descs/tech45"] = Counter()
 # Event74.StartEvent supplies the leader address in slot 0 on build 26891377.
 # The Russian alternate description uses it; this English row omits it.
 CURRENT_FORMATS = {**RUNTIME_FORMATS, "/events/events74Desc1": Counter(["{0}"])}
@@ -167,15 +171,20 @@ def main(args):
         result = patch.render(args.base, build, english)["text.xml"]
     final = leaves(result)
     numbers = patch.read_json(HERE / "budget-effects.zh-CN.json")
-    allowed = {"/expense_desc/expense_type26"} | {f"/expense_desc/expense_type{number}_b" for number in numbers}
+    details = patch.read_json(HERE / "budget-detail.zh-CN.json")
+    allowed = {"/expense_desc/expense_type26"}
+    allowed.update(f"/expense_desc/expense_type{number}_b" for number in numbers.keys() | details.keys())
+    for section in ("statistic_values_names", "statistic_values_descs"):
+        allowed.update(f"/{section}/{patch.BUDGET_DETAIL_KEY}{number}" for number in details)
     extra = final.keys() - en.keys()
     patch.ensure(not (en.keys() - final.keys()) and extra <= allowed, "生成版键集合不同。")
     comparable = ET.fromstring(result)
     for key in extra:
         text, attrs = final[key]
         patch.ensure(text and not attrs and not FORMAT.search(text), f"附加预算提示的格式无效：{key}")
-        expenses = comparable.find("expense_desc")
-        expenses.remove(expenses.find(key.rsplit("/", 1)[1]))
+        _, section, tag = key.split("/")
+        group = comparable.find(section)
+        group.remove(group.find(tag))
     if build != patch.LEGACY_BUILD:
         patch.ensure(tree_layout(ET.tostring(comparable, encoding="utf-8")) == tree_layout(english),
                      "新英文原版与生成版节点顺序、属性或层次不同。")

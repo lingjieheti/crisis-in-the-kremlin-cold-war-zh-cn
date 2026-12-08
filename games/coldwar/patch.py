@@ -138,24 +138,33 @@ V1214_OUTPUT = {
     NOV26_BUILD: "03de7cff13209f2691d1784631b7a38fafb5eef184c85a86cfd56d4cbc4e4bde",
     BUILD: V1214_XML,
 }
-RELEASE_XML = "af898a44d49fab818aae296e04daa07af7bfb04b67e11ada559c8e48e34606f3"
-OUTPUT_XML = {
+V1215_XML = "af898a44d49fab818aae296e04daa07af7bfb04b67e11ada559c8e48e34606f3"
+V1215_OUTPUT = {
     LEGACY_BUILD: "596bef57b02a955351da42458437840af1277b40aaf8cb52bb6c0d19089d18d0",
     PLANETARIUM_BUILD: "d902fc140c0f49183fce1d6b7cd55fdb499c6aade67870f50b68c35d953c1055",
     ECONOMY_BUILD: "d67e780596fab173845949e149e5d21f848681a5cf302438b870ad5a9aa9407b",
     NOV26_BUILD: "91087e283dc7c6540cd5f44f0e1dfc1a9342927463eca4857388230338985d08",
+    BUILD: V1215_XML,
+}
+RELEASE_XML = "19879da9b6142e1a03bd1eea9269bad648bb24e7e7498b7888cd25b584ff9f82"
+OUTPUT_XML = {
+    LEGACY_BUILD: "c13599561324a6a25ec3cbb7341baa643e0fd9334046a18d06ff5eedc37d051c",
+    PLANETARIUM_BUILD: "e08717be71f670eaf155e51cfbf5c00ba24f432c40ef6046a7323346bcfa1528",
+    ECONOMY_BUILD: "bee819241b6d9209c04d0326d5e50646fee62914b3276b58958df8e6136c7436",
+    NOV26_BUILD: "5eee7c112d581e4186b432581d465f5aa8fcc872711bdd16ff709b5d673e345c",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], V1214_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], V1214_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], V1214_OUTPUT[LEGACY_BUILD], V1215_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], V1214_OUTPUT[PLANETARIUM_BUILD], V1215_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], V1214_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], V1214_OUTPUT[ECONOMY_BUILD], V1215_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], V1215_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, V1215_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
 OWN_FILES = {"text.xml", "info.json", "icon.png"}
+BUDGET_DETAIL_KEY = "ZhCNBudgetDetail"
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -309,17 +318,21 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
+    if current == V1215_OUTPUT[build]:
+        result = review_detail_tooltips(xml, build)
+        ensure(sha(result) == expected, "旧补丁升级后的效果提示指纹不符。")
+        return result
     if current in (V1213_OUTPUT[build], V1214_OUTPUT[build]):
-        result = review_economy_tooltips(xml)
+        result = review_detail_tooltips(review_economy_tooltips(xml), build)
         ensure(sha(result) == expected, "旧补丁升级后的经济提示指纹不符。")
         return result
     if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build], V1211_OUTPUT[build], V1212_OUTPUT[build]):
-        result = review_economy_tooltips(review_play_labels(xml))
+        result = review_detail_tooltips(review_economy_tooltips(review_play_labels(xml)), build)
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V1214_OUTPUT[earlier_build], V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1215_OUTPUT[earlier_build], V1214_OUTPUT[earlier_build], V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -368,6 +381,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
             result = review_current(result, english)
         result = review_achievements_settings(result, build)
     result = review_economy_tooltips(review_play_labels(review_condition_labels(result, build)))
+    result = review_detail_tooltips(result, build)
     ensure(sha(result) == expected, "生成的本版中文指纹不符。")
     return result
 
@@ -559,6 +573,45 @@ def review_economy_tooltips(xml):
                 if supplement is None:
                     supplement = ET.SubElement(expenses, "expense_type" + number + "_b")
                 supplement.text = "<br>".join(title + lines)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def review_detail_tooltips(xml, build):
+    root = ET.fromstring(xml)
+    updates = read_json(HERE / "action-tooltips.zh-CN.json")
+    if build == LEGACY_BUILD:
+        updates.update(read_json(HERE / "action-tooltips-26243566.zh-CN.json"))
+    for path, text in updates.items():
+        node = root.find(path)
+        if node is not None:
+            node.text = text
+    expenses = root.find("expense_desc")
+    names = root.find("statistic_values_names")
+    descriptions = root.find("statistic_values_descs")
+    if expenses is None or names is None or descriptions is None:
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    for number, lines in read_json(HERE / "budget-detail.zh-CN.json").items():
+        tag = "expense_type" + number
+        budget_name = root.findtext("expense_type/" + tag)
+        if budget_name is None:
+            continue
+        key = BUDGET_DETAIL_KEY + number
+        title = names.find(key)
+        if title is None:
+            title = ET.SubElement(names, key)
+        title.text = budget_name + " · 完整效果"
+        body = descriptions.find(key)
+        if body is None:
+            body = ET.SubElement(descriptions, key)
+        body.text = "<align=left><line-height=112%>" + "<br>".join(lines) + "</align><line-height=100%>"
+        note = expenses.find(tag + "_b")
+        if note is None:
+            note = ET.SubElement(expenses, tag + "_b")
+        # The native link tooltip opens the paired description once this card is pinned.
+        link = f'<link=stat.{key}><u>完整效果</u></link>（固定后将鼠标移到链接上）'
+        text = note.text or ""
+        if not text.startswith(link):
+            note.text = link + ("<br>" + text if text else "")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
