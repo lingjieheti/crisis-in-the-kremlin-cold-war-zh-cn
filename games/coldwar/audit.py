@@ -166,9 +166,18 @@ def main(args):
     else:
         result = patch.render(args.base, build, english)["text.xml"]
     final = leaves(result)
-    patch.ensure(en.keys() == final.keys(), "生成版键集合不同。")
+    supplement = "/expense_desc/expense_type26"
+    extra = final.keys() - en.keys()
+    patch.ensure(not (en.keys() - final.keys()) and extra <= {supplement}, "生成版键集合不同。")
+    comparable = ET.fromstring(result)
+    if supplement in extra:
+        text, attrs = final[supplement]
+        patch.ensure(text and not attrs and not FORMAT.search(text), "服务业附加提示的格式无效。")
+        expenses = comparable.find("expense_desc")
+        expenses.remove(expenses.find("expense_type26"))
     if build != patch.LEGACY_BUILD:
-        patch.ensure(tree_layout(result) == tree_layout(english), "新英文原版与生成版节点顺序、属性或层次不同。")
+        patch.ensure(tree_layout(ET.tostring(comparable, encoding="utf-8")) == tree_layout(english),
+                     "新英文原版与生成版节点顺序、属性或层次不同。")
     issues = defaultdict(list)
     duplicate = defaultdict(list)
     hints = defaultdict(list)
@@ -200,7 +209,7 @@ def main(args):
         return {(key, name): value for key, (_, attrs) in rows.items() for name, value in attrs.items()}
     base_attrs, target_attrs = attributes(base), attributes(en)
     report = {"Steam构建":build, "文本项":len(en), "分区":len({k.split('/')[1] for k in en}),
-              "新增项":len(en.keys()-base.keys()), "移除项":len(base.keys()-en.keys()),
+              "新增项":len(en.keys()-base.keys()), "移除项":len(base.keys()-en.keys()), "中文额外提示":sorted(extra),
               "节点总数":len(tree_layout(result)), "叶属性总数":len(target_attrs),
               "新增叶属性":len(target_attrs.keys()-base_attrs.keys()),
               "移除叶属性":len(base_attrs.keys()-target_attrs.keys()),

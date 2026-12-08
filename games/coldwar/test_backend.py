@@ -22,6 +22,24 @@ import audit
 
 
 class PortableBackendTests(unittest.TestCase):
+    def test_economy_tooltip_preserves_placeholders_and_adds_service_rule_once(self):
+        source = """<loc><expense_type><expense_type26>服务业</expense_type26></expense_type>
+        <expense_desc><expense_type_min_share>{0} {1}</expense_type_min_share></expense_desc>
+        <expense_effects><below>{0} {1}</below></expense_effects>
+        <statistic_values_descs><SpecialServicesLoyalty autoNewLine="true">
+        特勤部队忠诚度低于70</SpecialServicesLoyalty></statistic_values_descs></loc>""".encode()
+        result = patch.review_economy_tooltips(source)
+        self.assertEqual(result, patch.review_economy_tooltips(result))
+        root = patch.ET.fromstring(result)
+        for name in ("expense_desc/expense_type_min_share", "expense_effects/below"):
+            self.assertEqual(audit.FORMAT.findall(root.findtext(name)), ["{0}", "{1}"])
+        self.assertIn("60 点", root.findtext("expense_desc/expense_type26"))
+        self.assertIn("+1.1", root.findtext("expense_desc/expense_type26"))
+        self.assertIn("−1.1", root.findtext("expense_desc/expense_type26"))
+        services = root.find("statistic_values_descs/SpecialServicesLoyalty")
+        self.assertEqual(services.get("autoNewLine"), "true")
+        self.assertIn("高于70", services.text)
+
     def test_mixed_steam_depots_fail_before_patching(self):
         data = b"current font bytes"
         with tempfile.TemporaryDirectory() as directory:

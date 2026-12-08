@@ -122,20 +122,28 @@ V1212_OUTPUT = {
     NOV26_BUILD: "4c7af9b039d91c0f4e9124f153e7e9c09d3d072c0a03050fe2e8d0d2644a423c",
     BUILD: V1212_XML,
 }
-RELEASE_XML = "ce55cacf21c346f8d0cd392de1bf22ccf95f0ce0b0cfa7836e10d29260b1c36a"
-OUTPUT_XML = {
+V1213_XML = "ce55cacf21c346f8d0cd392de1bf22ccf95f0ce0b0cfa7836e10d29260b1c36a"
+V1213_OUTPUT = {
     LEGACY_BUILD: "dc45e5643be700f44d04dee2f5ebaa75f35ed46497eeed904f9fec051f1d879f",
     PLANETARIUM_BUILD: "efc7d14643c218732559abf3af6d1d0e1599eeed39c2c90f384aebed4bdfa976",
     ECONOMY_BUILD: "0cfcb8381c364acd011604e33fd2ac93b1893567e0f93423ebb3eba9ee44d8d9",
     NOV26_BUILD: "44d1f083e93dfb14e58a361e126002f7c0acd3fc946ba427b4537d34a8ca3738",
+    BUILD: V1213_XML,
+}
+RELEASE_XML = "e7c57e88dcb2cd4d428594f3d6aa7dad54312c743fbe42d8a02d0bf6001e4358"
+OUTPUT_XML = {
+    LEGACY_BUILD: "3c9da24d3c8a7d66f96b42bed827c9e8803d1235e3a9546635cc5b0ab92222cf",
+    PLANETARIUM_BUILD: "d4995fded97cac7c1f4c48b043325823b6b4abe4da1f58028293479b10350826",
+    ECONOMY_BUILD: "2b2837dd704d0af8cae1ecbd21879e24121ca481ec458ee336551e651e1d4a16",
+    NOV26_BUILD: "03de7cff13209f2691d1784631b7a38fafb5eef184c85a86cfd56d4cbc4e4bde",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -293,13 +301,17 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
+    if current == V1213_OUTPUT[build]:
+        result = review_economy_tooltips(xml)
+        ensure(sha(result) == expected, "旧补丁升级后的经济提示指纹不符。")
+        return result
     if current in (V127_OUTPUT[build], V128_OUTPUT[build], V129_OUTPUT[build], V1210_OUTPUT[build], V1211_OUTPUT[build], V1212_OUTPUT[build]):
-        result = review_play_labels(xml)
+        result = review_economy_tooltips(review_play_labels(xml))
         ensure(sha(result) == expected, "旧补丁升级后的中文指纹不符。")
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -347,7 +359,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         if current not in (V126_XML, NOV26_XML):
             result = review_current(result, english)
         result = review_achievements_settings(result, build)
-    result = review_play_labels(review_condition_labels(result, build))
+    result = review_economy_tooltips(review_play_labels(review_condition_labels(result, build)))
     ensure(sha(result) == expected, "生成的本版中文指纹不符。")
     return result
 
@@ -440,6 +452,59 @@ def review_condition_labels(xml, build):
         node = root.find(path)
         if node is not None:
             node.text = value
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def review_economy_tooltips(xml):
+    root = ET.fromstring(xml)
+    labels = {
+        "expense_type/expense_type26": "服务业投入",
+        "statistic_values_names/ServicesEffectiveness": "服务业效能",
+        "expense_desc/expense_type_min_share":
+            "<color=#691899>占预算低于 {0}%（最低 {1}）时，部分正向收益减半。</color>",
+        "economic_window/monthly_header": "当前投入的月度效果",
+        "economic_window/monthly_also": "其他月度变动：{0}",
+        "expense_effects/header_numeric": "每增加 10 点投入",
+        "expense_effects/header_thresholds": "投入分档效果",
+        "expense_effects/above": "超出 {0} 的部分，每增加 10 点：{1}",
+        "expense_effects/below": "低于 {0} 的部分，每少 10 点：{1}",
+        "statistic_values_descs/ServicesEffectiveness":
+            "服务业效能（%）|<color=#006907>提高</color>　竞争力、奢侈品可及性、农业实力"
+            "|<color=#FF0000>降低</color>　生态"
+            "|<color=#691899>视数值而定</color>　就业、自我实现、必需品可及性"
+            "|服务业投入的腐败效果可在预算页查看。",
+        "statistic_values_descs/CorruptionLevel":
+            "社会腐败水平|<color=#FF0000>降低</color>　教育和医疗可及性、竞争力、自我实现"
+            "|腐败低于 30 时，还会降低军方高层和特勤部门忠诚度"
+            "|<color=#006907>提高</color>　政治点数"
+            "|计划经济下：军队忠诚度、特勤力量、奢侈品可及性和公共服务下降，公民活跃度上升"
+            "|<color=#691899>视数值而定</color>　公民自由、激进反对派力量"
+            "|腐败越高，服务业效能获得的月度加成越小。",
+    }
+    for key, old, new in (
+        ("IntelligentsiaLoyalty", "影响以下数值：</color>特勤", "影响以下数值：</color>教育水平、特勤"),
+        ("SpecialServicesLoyalty", "特勤部队忠诚度低于70", "特勤部队忠诚度高于70"),
+        ("LiberalizationLevel", ">Decreases:</color>", ">降低：</color>"),
+    ):
+        node = root.find("statistic_values_descs/" + key)
+        if node is not None:
+            node.text = node.text.replace(old, new)
+    for path, value in labels.items():
+        node = root.find(path)
+        if node is not None:
+            node.text = value
+    for node in root.findall("statistic_values_descs/*"):
+        if node.text:
+            node.text = node.text.replace("服务业（力量）", "服务业效能")
+    expenses = root.find("expense_desc")
+    if expenses is not None:
+        # GetExpenseDescription reads this optional line before its dynamic summary.
+        service = expenses.find("expense_type26")
+        if service is None:
+            service = ET.SubElement(expenses, "expense_type26")
+        service.text = ("<b>服务业投入对腐败的影响</b><br>结算时按物价折算，实际投入 60 点时无影响。"
+                        "<br>每多 30 点：<color=#FF0000>+1.1</color> 点／月"
+                        "　每少 30 点：<color=#006400>−1.1</color> 点／月")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
