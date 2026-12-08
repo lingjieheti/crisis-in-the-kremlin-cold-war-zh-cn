@@ -40,6 +40,9 @@ class FontMigration(unittest.TestCase):
             scene.write_bytes(raw)
             new_game = root / newgame_layout.FILE
             new_game.write_bytes((Path(game) / newgame_layout.FILE).read_bytes())
+            tooltip = root / display_layout.TOOLTIP_FILE
+            tooltip.write_bytes((Path(game) / display_layout.TOOLTIP_FILE).read_bytes())
+            _, tooltip_stock, tooltip_localized = display_layout.TOOLTIP_SCENES[build]
             card = root / display_layout.CARD_FILE
             if build in display_layout.CARD_SCENES:
                 card.write_bytes((Path(game) / display_layout.CARD_FILE).read_bytes())
@@ -48,6 +51,7 @@ class FontMigration(unittest.TestCase):
                 saves.write_bytes((Path(game) / display_layout.SAVE_FILE).read_bytes())
             display_layout.manage(root, build, 'restore')
             self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][0])
+            self.assertEqual(font.digest(tooltip.read_bytes()), tooltip_stock)
             if build in display_layout.CARD_SCENES:
                 self.assertEqual(font.digest(card.read_bytes()), display_layout.CARD_SCENES[build][1])
             if build in display_layout.SAVE_SCENES:
@@ -63,12 +67,14 @@ class FontMigration(unittest.TestCase):
             self.assertEqual(sum(a != b for a, b in zip(stock, changed)), 8)
             display_layout.manage(root, build, 'verify')
             self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][1])
+            self.assertEqual(font.digest(tooltip.read_bytes()), tooltip_localized)
             if build in display_layout.SAVE_SCENES:
                 self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][2])
             display_layout.manage(root, build, 'install')
             display_layout.manage(root, build, 'restore')
             self.assertEqual(font.digest(new_game.read_bytes()), newgame_layout.SCENES[build][0])
             self.assertEqual(scene.read_bytes(), stock)
+            self.assertEqual(font.digest(tooltip.read_bytes()), tooltip_stock)
             if build in display_layout.SAVE_SCENES:
                 self.assertEqual(font.digest(saves.read_bytes()), display_layout.SAVE_SCENES[build][1])
 
@@ -82,20 +88,26 @@ class FontMigration(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_EARLY_GAME'), 'set COLDWAR_TEST_EARLY_GAME to the 26243566 Steam copy')
     def test_early_new_game_layout(self):
-        raw = (Path(os.environ['COLDWAR_TEST_EARLY_GAME']) / newgame_layout.FILE).read_bytes()
+        game = Path(os.environ['COLDWAR_TEST_EARLY_GAME'])
+        raw = (game / newgame_layout.FILE).read_bytes()
         build = '26243566'
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             scene = root / newgame_layout.FILE
             scene.parent.mkdir()
             scene.write_bytes(raw)
+            tooltip = root / display_layout.TOOLTIP_FILE
+            tooltip.write_bytes((game / display_layout.TOOLTIP_FILE).read_bytes())
+            _, tooltip_stock, tooltip_localized = display_layout.TOOLTIP_SCENES[build]
             display_layout.manage(root, build, 'restore')
             original = scene.read_bytes()
             self.assertEqual(font.digest(original), newgame_layout.SCENES[build][0])
             display_layout.manage(root, build, 'install')
             display_layout.manage(root, build, 'verify')
+            self.assertEqual(font.digest(tooltip.read_bytes()), tooltip_localized)
             display_layout.manage(root, build, 'restore')
             self.assertEqual(scene.read_bytes(), original)
+            self.assertEqual(font.digest(tooltip.read_bytes()), tooltip_stock)
 
     @unittest.skipUnless(os.environ.get('COLDWAR_TEST_ECONOMY_GAME'), 'set COLDWAR_TEST_ECONOMY_GAME to the 26955082 Steam copy')
     def test_economy_new_game_layout(self):

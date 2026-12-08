@@ -37,6 +37,10 @@ class PortableBackendTests(unittest.TestCase):
         body = doc.findtext("statistic_values_descs/" + title)
         self.assertIn("中点 60", body)
         self.assertIn("−1.1", body)
+        self.assertIn("<nobr>−1.1</nobr>", body)
+        self.assertIn("</line-height></align>", body)
+        previous = result.replace("固定后悬停".encode(), "固定后将鼠标移到链接上".encode())
+        self.assertEqual(patch.review_detail_tooltips(previous, patch.BUILD), result)
 
     def test_economy_tooltip_preserves_placeholders_and_adds_service_rule_once(self):
         source = """<loc><expense_type><expense_type19>法律和秩序</expense_type19>
@@ -323,6 +327,8 @@ class RealUpgradeTests(unittest.TestCase):
             shutil.copyfile(game/card_scene, game_copy/card_scene)
             save_scene = patch.display_layout.SAVE_FILE
             shutil.copyfile(game/save_scene, game_copy/save_scene)
+            tooltip_scene = patch.display_layout.TOOLTIP_FILE
+            shutil.copyfile(game/tooltip_scene, game_copy/tooltip_scene)
             new_game = patch.display_layout.newgame_layout.FILE
             shutil.copyfile(game / new_game, game_copy / new_game)
             managed = patch.runtime_ui.FILE.parent

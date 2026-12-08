@@ -1,4 +1,4 @@
-"""Fit localized settings, achievement cards, and save slots in their Unity scenes."""
+"""Fit localized text in the Unity scenes that control its layout."""
 
 from pathlib import Path
 import struct
@@ -46,6 +46,24 @@ SAVE_SCENES = {
     "26977018": (0, "a98ff607248d4593a6e651b20b02c74683a8a8930d4151f3f06da7f7c9f348a5",
                  "20a4146c6ff5cf404c3abb1835f79a16bd1fe1c04a9de32996a8af5ceb2b392b"),
 }
+TOOLTIP_FILE = "CrisisInTheKremlin2_Data/level0"
+TOOLTIP_SCENES = {
+    "26243566": (-1488, "63bace83fe48776611d47d7d2d10d1d38c10c4bb2bbb01aa3011864e12db00af",
+                        "77e89884d71c7ab18f0f26af1d6421529fccca467ff78cf762f3f38c264962ee"),
+    "26891377": (0, "ecac23838b731a7e597c0d8cf062e6046c28d2412013ff235f5546448f4e9283",
+                   "42de9954d6b0f20b09d2669a5b30f8b8f681fffbec6e18ab72df4954c4c1c37c"),
+    "26955082": (0, "1d48ddbc5a2ce5c103a6b26cd99fd6fcccd549c9c1704b0c942d2b128ba19e39",
+                   "80d154f5f72d20592c97646a0e6f943a7587799f068fc7c44103023ff988d4f4"),
+    "26977018": (0, "1c6fbf5cb95a0802af75a1b339da082a9c05dc39b8867e422b16644f71a8ba17",
+                   "641d061638d411be23fd78c8f328d71358464bae3de1fe6355af19f076567242"),
+    "26995703": (0, "c7882f1d9906eed050a3753ece29ea2c489599a1a0a20e29e21a4e9ec8420323",
+                   "6c6b08fa5452768fdee7a151a457144da92473d988df465318809c3c0e578083"),
+}
+# PopUpWindowManager's titled and titleless body templates. Pinned windows clone
+# these. Give the titled body a left edge and side padding.
+TOOLTIP_FIELDS = ((55508, 2, 1), (55520, 0., 1.5), (55528, -20., -13.),
+                  (55640, 15., 21.), (55648, 15., 21.),
+                  (58076, 0., 1.5), (58084, -20., -13.))
 # Both builds serialize the same table prefab. Columns use centered RectTransforms.
 # Each tuple contains the header and row anchoredPosition.x offsets, their original
 # center and widths, and the new center and width. sizeDelta.x follows 8 bytes later.
@@ -103,6 +121,7 @@ def manage(game_dir, build, action):
         import game_paths
         game_dir = game_paths.game_dir(FILE)
     newgame_layout.manage(Path(game_dir), build, action)
+    apply(Path(game_dir) / TOOLTIP_FILE, TOOLTIP_SCENES[build], TOOLTIP_FIELDS, action, "悬停提示")
     if build == "26243566":
         return
     apply(Path(game_dir) / FILE, SCENES[build], FIELDS, action, "分辨率")
