@@ -1,0 +1,67 @@
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import zipfile
+
+
+HERE = Path(__file__).resolve().parent
+ASSEMBLY_SHA = "72272a0cccd9a9814d69a8ca32744c0b9f80ab366831c5db45e16cc2730b3305"
+HARMONY_SHA = "f07af11a0d62447e7e1b6e3fcf1e28fc75d9f8d1abf2d6ee79aabcdc4db43e88"
+MOD_ID = "coldwar-player-gains"
+
+
+def digest(file):
+    with file.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def build(game, destination, harmony, license_file):
+    managed = game / "CrisisInTheKremlin2_Data/Managed"
+    if digest(managed / "Assembly-CSharp.dll") != ASSEMBLY_SHA:
+        raise ValueError("Unsupported Cold War game assembly")
+    if digest(harmony) != HARMONY_SHA:
+        raise ValueError("Harmony release does not match its published SHA-256")
+    folder = destination / MOD_ID
+    folder.mkdir(parents=True, exist_ok=True)
+    library = folder / "0Harmony.dll"
+    with zipfile.ZipFile(harmony) as package:
+        reference = next(name for name in package.namelist()
+                         if name.replace("\\", "/").endswith("net472/0Harmony.dll"))
+        library.write_bytes(package.read(reference))
+    shutil.copyfile(license_file, folder / "LICENSE-Harmony.txt")
+
+    compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    references = [managed / (name + ".dll") for name in (
+        "mscorlib", "System", "System.Core", "netstandard", "Assembly-CSharp", "UnityEngine.CoreModule",
+        "UnityEngine.UI", "UnityEngine.UIModule", "UnityEngine.TextRenderingModule", "Unity.TextMeshPro"
+    )]
+    subprocess.run([str(compiler), "/nologo", "/noconfig", "/nostdlib+", "/codepage:65001", "/target:library",
+                    "/optimize+", "/out:" + str(folder / "code.dll"),
+                    *("/r:" + str(path) for path in [*references, library]),
+                    str(HERE / "ColdWarPlayerGains.cs"), str(HERE / "ColdWarPlayerGainMenu.cs")], check=True)
+    manifest = dict(
+        modType="CSharp", displayedName="玩家收益倍率", id=MOD_ID, minVersion="1.2.5", maxVersion="1.2.5",
+        description="开局可选择 2–10 倍，作用于自定义人物的初始可用点数、本方月度国库净收益、每轮政治资本正增量与科研产出。",
+        electionsInDemocracies=True, ordinaryEvents=True, dialogEvents=True, newspaperEvents=True,
+        superEvents=True, crisisEvents=True, scienceDecisions=True, startDecisions=True, otherDecisions=True,
+        scienceModificators=True, startModificators=True, otherModificators=True, disabledEvents=[],
+        dependencies=[], loadAfter=[]
+    )
+    (folder / "info.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", "utf-8")
+    print(folder)
+    print("code.dll SHA-256", digest(folder / "code.dll"))
+    print("0Harmony.dll SHA-256", digest(library))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("game", type=Path)
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("harmony", type=Path)
+    parser.add_argument("license", type=Path)
+    args = parser.parse_args()
+    build(*(value.resolve() for value in (args.game, args.destination, args.harmony, args.license)))
