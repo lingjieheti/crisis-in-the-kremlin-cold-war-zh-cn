@@ -166,15 +166,16 @@ def main(args):
     else:
         result = patch.render(args.base, build, english)["text.xml"]
     final = leaves(result)
-    supplement = "/expense_desc/expense_type26"
+    numbers = patch.read_json(HERE / "budget-effects.zh-CN.json")
+    allowed = {"/expense_desc/expense_type26"} | {f"/expense_desc/expense_type{number}_b" for number in numbers}
     extra = final.keys() - en.keys()
-    patch.ensure(not (en.keys() - final.keys()) and extra <= {supplement}, "生成版键集合不同。")
+    patch.ensure(not (en.keys() - final.keys()) and extra <= allowed, "生成版键集合不同。")
     comparable = ET.fromstring(result)
-    if supplement in extra:
-        text, attrs = final[supplement]
-        patch.ensure(text and not attrs and not FORMAT.search(text), "服务业附加提示的格式无效。")
+    for key in extra:
+        text, attrs = final[key]
+        patch.ensure(text and not attrs and not FORMAT.search(text), f"附加预算提示的格式无效：{key}")
         expenses = comparable.find("expense_desc")
-        expenses.remove(expenses.find("expense_type26"))
+        expenses.remove(expenses.find(key.rsplit("/", 1)[1]))
     if build != patch.LEGACY_BUILD:
         patch.ensure(tree_layout(ET.tostring(comparable, encoding="utf-8")) == tree_layout(english),
                      "新英文原版与生成版节点顺序、属性或层次不同。")

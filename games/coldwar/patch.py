@@ -130,20 +130,28 @@ V1213_OUTPUT = {
     NOV26_BUILD: "44d1f083e93dfb14e58a361e126002f7c0acd3fc946ba427b4537d34a8ca3738",
     BUILD: V1213_XML,
 }
-RELEASE_XML = "e7c57e88dcb2cd4d428594f3d6aa7dad54312c743fbe42d8a02d0bf6001e4358"
-OUTPUT_XML = {
+V1214_XML = "e7c57e88dcb2cd4d428594f3d6aa7dad54312c743fbe42d8a02d0bf6001e4358"
+V1214_OUTPUT = {
     LEGACY_BUILD: "3c9da24d3c8a7d66f96b42bed827c9e8803d1235e3a9546635cc5b0ab92222cf",
     PLANETARIUM_BUILD: "d4995fded97cac7c1f4c48b043325823b6b4abe4da1f58028293479b10350826",
     ECONOMY_BUILD: "2b2837dd704d0af8cae1ecbd21879e24121ca481ec458ee336551e651e1d4a16",
     NOV26_BUILD: "03de7cff13209f2691d1784631b7a38fafb5eef184c85a86cfd56d4cbc4e4bde",
+    BUILD: V1214_XML,
+}
+RELEASE_XML = "af898a44d49fab818aae296e04daa07af7bfb04b67e11ada559c8e48e34606f3"
+OUTPUT_XML = {
+    LEGACY_BUILD: "596bef57b02a955351da42458437840af1277b40aaf8cb52bb6c0d19089d18d0",
+    PLANETARIUM_BUILD: "d902fc140c0f49183fce1d6b7cd55fdb499c6aade67870f50b68c35d953c1055",
+    ECONOMY_BUILD: "d67e780596fab173845949e149e5d21f848681a5cf302438b870ad5a9aa9407b",
+    NOV26_BUILD: "91087e283dc7c6540cd5f44f0e1dfc1a9342927463eca4857388230338985d08",
     BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
-               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
-               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
+               V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], V1214_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
+               PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], V1214_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
-               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, RELEASE_XML)
+               V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], V1214_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, RELEASE_XML)
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -301,7 +309,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
-    if current == V1213_OUTPUT[build]:
+    if current in (V1213_OUTPUT[build], V1214_OUTPUT[build]):
         result = review_economy_tooltips(xml)
         ensure(sha(result) == expected, "旧补丁升级后的经济提示指纹不符。")
         return result
@@ -311,7 +319,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
-        if current in (digest, V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
+        if current in (digest, V1214_OUTPUT[earlier_build], V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
     # Later depots reuse the published preceding generation as their base. Country labels
@@ -458,14 +466,17 @@ def review_condition_labels(xml, build):
 def review_economy_tooltips(xml):
     root = ET.fromstring(xml)
     labels = {
+        "expense_type/expense_type1": "士兵给养",
         "expense_type/expense_type26": "服务业投入",
+        "expense_type/expense_type32": "债务利息",
         "statistic_values_names/ServicesEffectiveness": "服务业效能",
+        "expense_desc/expense_type17": "<color=#691899>工资最低为社会支出的 25%。</color>",
         "expense_desc/expense_type_min_share":
-            "<color=#691899>占预算低于 {0}%（最低 {1}）时，部分正向收益减半。</color>",
+            "<color=#691899>低于预算的 {0}%（最低 {1}）时，部分增益减半。另扣减就业和自我实现，增强激进反对派。</color>",
         "economic_window/monthly_header": "当前投入的月度效果",
         "economic_window/monthly_also": "其他月度变动：{0}",
         "expense_effects/header_numeric": "每增加 10 点投入",
-        "expense_effects/header_thresholds": "投入分档效果",
+        "expense_effects/header_thresholds": "部分投入档位",
         "expense_effects/above": "超出 {0} 的部分，每增加 10 点：{1}",
         "expense_effects/below": "低于 {0} 的部分，每少 10 点：{1}",
         "statistic_values_descs/ServicesEffectiveness":
@@ -474,12 +485,39 @@ def review_economy_tooltips(xml):
             "|<color=#691899>视数值而定</color>　就业、自我实现、必需品可及性"
             "|服务业投入的腐败效果可在预算页查看。",
         "statistic_values_descs/CorruptionLevel":
-            "社会腐败水平|<color=#FF0000>降低</color>　教育和医疗可及性、竞争力、自我实现"
-            "|腐败低于 30 时，还会降低军方高层和特勤部门忠诚度"
-            "|<color=#006907>提高</color>　政治点数"
-            "|计划经济下：军队忠诚度、特勤力量、奢侈品可及性和公共服务下降，公民活跃度上升"
-            "|<color=#691899>视数值而定</color>　公民自由、激进反对派力量"
-            "|腐败越高，服务业效能获得的月度加成越小。",
+            "固定这张提示后，展开「经济」可查上月各预算项的实际贡献。"
+            "|治安、特勤、教育水平和普及程度、公民自由和活跃度、社会共识可以抑制腐败。"
+            "|虚报超过 80 会推高腐败，转型经济的地下经济也会推高腐败。"
+            "|降低教育及医疗可及性、竞争力、自我实现和部分收入，并削弱服务业效能的月度加成。"
+            "|腐败低于 30 时，军方高层与特勤忠诚也会下降。腐败还会影响公民自由与激进反对派。"
+            "|腐败会带来政治点数。计划经济下还压低军队忠诚、特勤力量、奢侈品和公共服务，推高公民活跃度。",
+        "statistic_values_descs/ForgeryLevel":
+            "计划经济下压低五个行业的效能上限。"
+            "|其他经济下压低医疗、教育的水平与可及性，也压低生态、秩序、公共服务和就业的上限。"
+            "|每月上限为 100 减虚报率。政治点数每月按虚报率的整数部分扣减。"
+            "|<color=#FF0000>虚报超过 80</color> 时，超出部分每 15 点使腐败增加 1 点。"
+            "|也会影响加盟共和国平均忠诚度。",
+        "statistic_values_descs/OrderLevel":
+            "公民安全程度。秩序越高，对腐败的抑制越强。"
+            "|以 50 为中点，秩序提高会增加自我实现和特勤力量，削弱激进反对派。"
+            "|秩序超过 70 会压低公民活跃度。也会影响加盟共和国平均忠诚度。",
+        "statistic_values_descs/EducationAccess":
+            "教育普及程度。提高可及性会抑制腐败，高于 70 还会提升教育水平。"
+            "|以 50 为中点影响公民活跃度、激进反对派。还会影响自我实现、加盟共和国平均忠诚度和人口。",
+        "statistic_values_descs/IPI":
+            "工业绩效指数。综合重工业、轻工业、军工、农业和服务业效能。腐败和虚报越高，指数越低。",
+        "doctrines_window/economySwitchConfirm": "确定切换经济体制吗？",
+        "doctrines_window/inflationP": "——计划定价，需求过剩会表现为商品短缺",
+        "doctrines_window/inflationM": "——价格浮动，通胀会降低预算的实际购买力",
+        "doctrines_window/corruptionP": "——多数收入承受的腐败扣减减半。腐败仍会压低公共服务和部分商品供应",
+        "doctrines_window/corruptionM": "——多数收入承受全额的腐败扣减",
+        "doctrines_window/forgeryP": "——虚报压低五个行业的效能上限",
+        "doctrines_window/forgeryM": "——虚报压低多项社会指标的上限",
+        "doctrines_window/importP": "——进口总额不得超过出口额",
+        "doctrines_window/importM": "——可设置再融资利率，进口上限随经济类型而定",
+        "decision_desc/decision161":
+            "强化当前五年计划的重点。效果最长持续 12 个月，也会在本期计划结束时终止。"
+            "费用按生效月数折算，重复使用会提高费用。",
     }
     for key, old, new in (
         ("IntelligentsiaLoyalty", "影响以下数值：</color>特勤", "影响以下数值：</color>教育水平、特勤"),
@@ -505,6 +543,22 @@ def review_economy_tooltips(xml):
         service.text = ("<b>服务业投入对腐败的影响</b><br>结算时按物价折算，实际投入 60 点时无影响。"
                         "<br>每多 30 点：<color=#FF0000>+1.1</color> 点／月"
                         "　每少 30 点：<color=#006400>−1.1</color> 点／月")
+        budgets = root.find("expense_type")
+        if budgets is not None:
+            for number, lines in read_json(HERE / "budget-effects.zh-CN.json").items():
+                if budgets.find("expense_type" + number) is None:
+                    continue
+                # Keep original descriptions and conditions in the native primary and _a slots.
+                if number == "26":
+                    service.text += "<br>" + lines[1]
+                    lines = lines[2:]
+                    title = []
+                else:
+                    title = ["<b>月度结算要点</b>"]
+                supplement = expenses.find("expense_type" + number + "_b")
+                if supplement is None:
+                    supplement = ET.SubElement(expenses, "expense_type" + number + "_b")
+                supplement.text = "<br>".join(title + lines)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 

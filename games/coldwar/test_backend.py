@@ -23,8 +23,10 @@ import audit
 
 class PortableBackendTests(unittest.TestCase):
     def test_economy_tooltip_preserves_placeholders_and_adds_service_rule_once(self):
-        source = """<loc><expense_type><expense_type26>服务业</expense_type26></expense_type>
-        <expense_desc><expense_type_min_share>{0} {1}</expense_type_min_share></expense_desc>
+        source = """<loc><expense_type><expense_type19>法律和秩序</expense_type19>
+        <expense_type26>服务业</expense_type26></expense_type>
+        <expense_desc><expense_type_min_share>{0} {1}</expense_type_min_share>
+        <expense_type19_a>原有附注</expense_type19_a></expense_desc>
         <expense_effects><below>{0} {1}</below></expense_effects>
         <statistic_values_descs><SpecialServicesLoyalty autoNewLine="true">
         特勤部队忠诚度低于70</SpecialServicesLoyalty></statistic_values_descs></loc>""".encode()
@@ -36,6 +38,9 @@ class PortableBackendTests(unittest.TestCase):
         self.assertIn("60 点", root.findtext("expense_desc/expense_type26"))
         self.assertIn("+1.1", root.findtext("expense_desc/expense_type26"))
         self.assertIn("−1.1", root.findtext("expense_desc/expense_type26"))
+        self.assertIn("超过 70", root.findtext("expense_desc/expense_type19_b"))
+        self.assertEqual(root.findtext("expense_desc/expense_type19_a"), "原有附注")
+        self.assertIn("服务业效能", root.findtext("expense_desc/expense_type26_b"))
         services = root.find("statistic_values_descs/SpecialServicesLoyalty")
         self.assertEqual(services.get("autoNewLine"), "true")
         self.assertIn("高于70", services.text)
