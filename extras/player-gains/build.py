@@ -42,10 +42,11 @@ def build(game, destination, harmony, license_file):
     subprocess.run([str(compiler), "/nologo", "/noconfig", "/nostdlib+", "/codepage:65001", "/target:library",
                     "/optimize+", "/out:" + str(folder / "code.dll"),
                     *("/r:" + str(path) for path in [*references, library]),
-                    str(HERE / "ColdWarPlayerGains.cs"), str(HERE / "ColdWarPlayerGainMenu.cs")], check=True)
+                    str(HERE / "ColdWarPlayerGains.cs"), str(HERE / "ColdWarPlayerGainMenu.cs"),
+                    str(HERE / "ColdWarBudgetIncome.cs")], check=True)
     manifest = dict(
         modType="CSharp", displayedName="玩家收益倍率", id=MOD_ID, minVersion="1.2.5", maxVersion="1.2.5",
-        description="开局可选择 2–10 倍，作用于自定义人物的初始可用点数、本方月度国库净收益、每轮政治资本正增量与科研产出。",
+        description="开局可选择 2–10 倍，作用于本方每月国库收入、政治资本正增量、科研产出和自定义人物初始点数。",
         electionsInDemocracies=True, ordinaryEvents=True, dialogEvents=True, newspaperEvents=True,
         superEvents=True, crisisEvents=True, scienceDecisions=True, startDecisions=True, otherDecisions=True,
         scienceModificators=True, startModificators=True, otherModificators=True, disabledEvents=[],

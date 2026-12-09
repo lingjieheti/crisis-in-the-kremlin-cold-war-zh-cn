@@ -58,7 +58,8 @@ internal static class ColdWarPlayerGains
             patch.Patch(Native(typeof(NewGameController), "AddPolitician"), transpiler: Hook("SaveNewGameChoice"));
             patch.Patch(Native(typeof(CharacterCreationController), "Start"), prefix: Hook("ApplyOpeningCharacterPoints"));
             patch.Patch(Native(typeof(CharacterCreationController), "FinalizeAndProceed"), postfix: Hook("ClearOpeningCharacters"));
-            patch.Patch(Native(typeof(EconomyUtils), "TickEconomy"), postfix: Hook("FinishEconomy"));
+            patch.Patch(Native(typeof(EconomyUtils), "TickEconomy"), transpiler: Hook("PatchMonthlyIncome"));
+            ColdWarBudgetIncome.Install(patch);
             patch.Patch(Native(typeof(VariablesInfluenceUtils), "SetPolitPower"),
                 prefix: Hook("CapturePoliticalPower"), postfix: Hook("FinishPoliticalPower"));
             patch.Patch(Native(typeof(ResearchUtils), "ComputeSciencePointsOfThisTurn"),
@@ -156,17 +157,47 @@ internal static class ColdWarPlayerGains
         return state != null && state.activatedCheats != null && state.activatedCheats.Contains(cheat);
     }
 
-    private static void FinishEconomy(GameState __0)
+    private static IEnumerable<CodeInstruction> PatchMonthlyIncome(IEnumerable<CodeInstruction> input)
     {
-        int multiplier = Multiplier(__0);
-        if (multiplier == 1 || HasNativeCheat(__0, Cheats.DoubleIncome)) return;
-        var ledger = __0.lastTreasuryMonth;
-        if (ledger == null) return;
-        long gain = (long)ledger.income - ledger.expenses - ledger.shadowLeak - ledger.bubbleLoss;
-        if (gain <= 0) return;
-        long total = (long)__0.Reserve + gain * (multiplier - 1);
-        // The forecast applies the same tick to a clone and records this separate gain.
-        __0.Reserve = (int)Math.Min(total, int.MaxValue);
+        var instructions = new List<CodeInstruction>(input);
+        var expensesField = AccessTools.DeclaredField(typeof(TreasuryMonth), "expenses");
+        var reserveGetter = AccessTools.PropertyGetter(typeof(GameState), "Reserve");
+        var reserveSetter = AccessTools.PropertySetter(typeof(GameState), "Reserve");
+        int reserveStore = instructions.FindIndex(i => i.Calls(reserveSetter));
+        int start = reserveStore - 7;
+        if (start < 1 ||
+            instructions.FindLastIndex(i => i.Calls(reserveSetter)) != reserveStore ||
+            instructions[start - 1].opcode != OpCodes.Stfld || !Equals(instructions[start - 1].operand, expensesField) ||
+            instructions[start].opcode != OpCodes.Ldarg_0 || instructions[start + 1].opcode != OpCodes.Dup ||
+            !instructions[start + 2].Calls(reserveGetter) || instructions[start + 3].opcode != OpCodes.Ldloc_3 ||
+            instructions[start + 4].opcode != OpCodes.Ldloc_S || instructions[start + 5].opcode != OpCodes.Sub ||
+            instructions[start + 6].opcode != OpCodes.Add)
+            throw new InvalidOperationException("Unexpected monthly treasury settlement");
+
+        var arithmetic = instructions.GetRange(start + 1, 6);
+        if (arithmetic.Exists(i => i.labels.Count != 0 || i.blocks.Count != 0))
+            throw new InvalidOperationException("Unexpected branch within the monthly treasury calculation");
+        instructions[reserveStore].opcode = OpCodes.Call;
+        instructions[reserveStore].operand = Native(typeof(ColdWarPlayerGains), "ApplyMonthlyBalance");
+        instructions.RemoveRange(start + 1, 6);
+        return instructions;
+    }
+
+    private static void ApplyMonthlyBalance(GameState state)
+    {
+        var ledger = state.lastTreasuryMonth;
+        long balance = (long)state.Reserve + ledger.income - ledger.expenses;
+        int multiplier = Multiplier(state);
+        if (multiplier > 1 && ledger.income > 0 && !HasNativeCheat(state, Cheats.DoubleIncome))
+        {
+            long requested = (long)ledger.income * (multiplier - 1);
+            // Store and credit the same amount, even when the game's integer currency reaches its limit.
+            long available = Math.Min(int.MaxValue - (long)ledger.income, Math.Max(0L, int.MaxValue - balance));
+            int bonus = (int)Math.Min(requested, available);
+            ledger.income += bonus;
+            balance += bonus;
+        }
+        state.Reserve = (int)Math.Max(int.MinValue, Math.Min(balance, int.MaxValue));
     }
 
     private static void CapturePoliticalPower(GameState __0, out float __state)
