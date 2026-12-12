@@ -42,19 +42,18 @@ internal static class ColdWarLawBribes
         else patch.Patch(method, postfix: handler);
     }
 
-    internal static bool TryGetOffer(DoctrineSceneLocalController controller, out int fee, out bool canPay)
+    internal enum Status
     {
-        var offer = MakeOffer(controller);
-        fee = offer == null ? 0 : offer.Fee;
-        canPay = offer != null && CanPay(offer);
-        return offer != null;
+        Unavailable, Current, Changing, FreeMode, NoVote, EnoughVotes, NoVoters, Blocked, ShortOfMoney, Ready
     }
 
-    internal static void Request(DoctrineSceneLocalController controller)
+    internal static void Request(Offer displayed, bool modal)
     {
-        if (request != null || approval != null) return;
-        var offer = MakeOffer(controller);
-        if (offer == null || !CanPay(offer)) return;
+        if (request != null || approval != null || displayed == null || displayed.Status != Status.Ready) return;
+        var controller = displayed.Controller;
+        var offer = Inspect(controller);
+        if (!displayed.CanProceed(offer, modal)) return;
+        offer.Modal = modal;
 
         // Use the original controller so economic-model changes retain their confirmation dialog.
         request = offer;
@@ -86,8 +85,8 @@ internal static class ColdWarLawBribes
     private static void Execute(Offer quoted, Action enact)
     {
         // The confirmation can be answered after the player or game state has changed.
-        var actual = MakeOffer(quoted.Controller);
-        if (!quoted.SameVote(actual) || actual.Fee > quoted.Fee || !CanPay(actual)) return;
+        var actual = Inspect(quoted.Controller);
+        if (!quoted.CanProceed(actual, quoted.Modal)) return;
 
         var state = actual.State;
         DoctrineTransitionState previousTransition;
@@ -104,40 +103,59 @@ internal static class ColdWarLawBribes
         }
     }
 
-    private static Offer MakeOffer(DoctrineSceneLocalController controller)
+    // A party/parliament vote can start from the pinned button or the vote window.
+    // Only the click path needs to know which of those two surfaces is in front.
+    internal static Offer Inspect(DoctrineSceneLocalController controller)
     {
         var manager = GameStateManager.inst;
         if (controller == null || !controller.isActiveAndEnabled || manager == null || manager.GameState == null)
             return null;
         var state = manager.GameState;
-        if (state.ignoreConditionsDoctrine) return null;
         var mode = DoctrineUtils.GetCurrentLawEnactmentType(state);
-        if (mode != LawEnactmentType.Party && mode != LawEnactmentType.Parliament && mode != LawEnactmentType.Referendum)
-            return null;
-        if (mode != LawEnactmentType.Referendum)
-        {
-            var window = (UnityEngine.GameObject)WindowField.GetValue(controller);
-            if (window == null || !window.activeInHierarchy) return null;
-        }
-
         var doctrine = DoctrineField.GetValue(controller) as AbstractDoctrine;
         var target = SelectionField.GetValue(controller) as DoctrineState;
         if (doctrine == null || ReferenceEquals(target, null) || target.number < 0 ||
-            !doctrine.Variants.ContainsKey(target.branch) || target.number >= doctrine.Variants[target.branch].Length ||
-            doctrine.IsInTransition(state)) return null;
+            !doctrine.Variants.ContainsKey(target.branch) || target.number >= doctrine.Variants[target.branch].Length) return null;
         DoctrineState current;
         if (!state.doctrines.TryGetValue(doctrine.DoctrineNumber, out current) ||
-            ReferenceEquals(current, null) || SameTarget(current, target)) return null;
+            ReferenceEquals(current, null)) return null;
 
         var offer = new Offer(controller, state, manager.GameRules, doctrine, new DoctrineState(current), new DoctrineState(target), mode);
-        double gap = VoteGap(offer);
-        if (double.IsNaN(gap) || double.IsInfinity(gap) || gap < 0d) return null;
-        offer.Fee = TreasuryPerPoint * ((int)Math.Floor(gap) + 1);
+        if (doctrine.IsInTransition(state)) return offer.WithStatus(Status.Changing);
+        if (SameTarget(current, target)) return offer.WithStatus(Status.Current);
+        if (state.ignoreConditionsDoctrine) return offer.WithStatus(Status.FreeMode);
+
+        var price = DoctrineUtils.GetLawAcceptancePrice(state, offer.Law, offer.Target, false);
+        offer.LawTreasuryCost = Math.Max(0, price.Item2);
+        offer.PoliticalCost = Math.Max(0, price.Item1);
+        bool voting = mode == LawEnactmentType.Party || mode == LawEnactmentType.Parliament ||
+            mode == LawEnactmentType.Referendum;
+        double gap = voting ? VoteGap(offer) : -1d;
+        if (gap >= 0d && !double.IsInfinity(gap))
+            offer.Fee = TreasuryPerPoint * ((int)Math.Floor(gap) + 1);
 
         // Only the vote is changed for this synchronous native conditions check.
-        if (!WithApproval(offer, () => doctrine.CheckConditions(state, offer.Rules, offer.Target, false))) return null;
-        offer.LawTreasuryCost = Math.Max(0, DoctrineUtils.GetLawAcceptancePrice(state, offer.Law, offer.Target, false).Item2);
-        return offer;
+        if (!WithApproval(offer, () => doctrine.CheckConditions(state, offer.Rules, offer.Target, false)))
+            return offer.WithStatus(Status.Blocked);
+        if (!voting) return offer.WithStatus(Status.NoVote);
+        if (gap < 0d) return offer.WithStatus(Status.EnoughVotes);
+        if (offer.Fee == 0) return offer.WithStatus(Status.NoVoters);
+        return offer.WithStatus(CanPay(offer) ? Status.Ready : Status.ShortOfMoney);
+    }
+
+    internal static List<string> UnmetConditions(Offer offer)
+    {
+        var rows = new List<ValueTuple<bool, string>>();
+        WithApproval(offer, delegate
+        {
+            offer.Doctrine.GetConditions(offer.State, offer.Rules, offer.Target, rows, false);
+            return true;
+        });
+        var missing = new List<string>();
+        foreach (var row in rows)
+            if (!row.Item1 && !string.IsNullOrWhiteSpace(row.Item2) && !missing.Contains(row.Item2))
+                missing.Add(row.Item2);
+        return missing;
     }
 
     private static double VoteGap(Offer offer)
@@ -185,7 +203,7 @@ internal static class ColdWarLawBribes
             }
         }
 
-        return yes + no <= 0d ? -1d : Math.Max(0d, 100d * (multiplier / (1d + multiplier) - yes / (yes + no)));
+        return yes + no <= 0d ? double.NaN : Math.Max(0d, 100d * (multiplier / (1d + multiplier) - yes / (yes + no)));
     }
 
     private static bool CanPay(Offer offer)
@@ -242,7 +260,7 @@ internal static class ColdWarLawBribes
             __result = true;
     }
 
-    private sealed class Offer
+    internal sealed class Offer
     {
         internal readonly DoctrineSceneLocalController Controller;
         internal readonly GameState State;
@@ -255,6 +273,9 @@ internal static class ColdWarLawBribes
         internal readonly LawEnactmentType Mode;
         internal int Fee;
         internal int LawTreasuryCost;
+        internal int PoliticalCost;
+        internal Status Status;
+        internal bool Modal;
 
         internal Offer(DoctrineSceneLocalController controller, GameState state, GameRules rules,
             AbstractDoctrine doctrine, DoctrineState current, DoctrineState target, LawEnactmentType mode)
@@ -270,10 +291,21 @@ internal static class ColdWarLawBribes
             Mode = mode;
         }
 
-        internal bool SameVote(Offer other)
+        internal Offer WithStatus(Status status)
         {
-            return other != null && Controller == other.Controller && ReferenceEquals(State, other.State) && Date == other.Date &&
-                Law == other.Law && SameTarget(Current, other.Current) && SameTarget(Target, other.Target) && Mode == other.Mode;
+            Status = status;
+            return this;
+        }
+
+        internal bool CanProceed(Offer other, bool modal)
+        {
+            if (other == null || other.Status != Status.Ready || Controller != other.Controller ||
+                !ReferenceEquals(State, other.State) || Date != other.Date || Law != other.Law ||
+                !SameTarget(Current, other.Current) || !SameTarget(Target, other.Target) || Mode != other.Mode ||
+                other.Fee > Fee || other.LawTreasuryCost > LawTreasuryCost || other.PoliticalCost > PoliticalCost)
+                return false;
+            var window = (UnityEngine.GameObject)WindowField.GetValue(Controller);
+            return window != null && window.activeInHierarchy == modal;
         }
     }
 }

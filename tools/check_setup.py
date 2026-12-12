@@ -31,11 +31,30 @@ def check(exe):
             file = game / name
             file.parent.mkdir(exist_ok=True, parents=True)
             file.touch()
+        run(exe, ["--inspect", root], root, 1, "Steam")
+        run(exe, ["--inspect", game], root, 0, str(game.resolve()) + "\tunknown")
         run(exe, ["--build", game], root, 0, "unknown")
         acf = apps / ("appmanifest_" + APP_ID + ".acf")
         acf.write_text(f'"appid" "{APP_ID}"\n"installdir" "{game.name}"\n"buildid" "246810"\n', encoding="utf-8")
+        run(exe, ["--inspect", game], root, 0, str(game.resolve()) + "\t246810")
         run(exe, ["--build", game], root, 0, "246810")
         run(exe, ["--locate", game], root, 0, str(game.resolve()))
+        run(exe, ["--inspect", "."], game, 0, str(game.resolve()) + "\t246810")
+        run(exe, ["--build", game.relative_to(root)], root, 0, "246810")
+        alias = game.with_name("测试~目录")
+        for name in (EXECUTABLE, ASSET):
+            file = alias / name
+            file.parent.mkdir(exist_ok=True, parents=True)
+            file.touch()
+        run(exe, ["--inspect", "."], alias, 0, str(alias.resolve()) + "\tunknown")
+        # Re-read every time. Never attribute one game's build to another directory.
+        for app, folder in [("0", game.name), (APP_ID, "other"), (APP_ID, "../测试版本")]:
+            acf.write_text(f'"appid" "{app}"\n"installdir" "{folder}"\n"buildid" "112"\n', "utf-8-sig")
+            run(exe, ["--inspect", game], root, 0, str(game.resolve()) + "\tunknown")
+        acf.write_text(f'"AppId" "{APP_ID}"\n"InstallDir" "{game.name}"\n"BuildId" "9001"', "utf-8-sig")
+        run(exe, ["--inspect", str(game) + "\\"], root, 0, str(game.resolve()) + "\t9001")
+        (game / ASSET).unlink()
+        run(exe, ["--inspect", game], root, 1, "Steam")
     print("Packaged EXE passed directory validation and Steam build checks.")
 
 
