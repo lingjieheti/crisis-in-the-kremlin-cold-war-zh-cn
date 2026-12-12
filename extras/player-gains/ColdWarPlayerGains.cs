@@ -59,6 +59,7 @@ internal static class ColdWarPlayerGains
             patch.Patch(Native(typeof(CharacterCreationController), "Start"), prefix: Hook("ApplyOpeningCharacterPoints"));
             patch.Patch(Native(typeof(CharacterCreationController), "FinalizeAndProceed"), postfix: Hook("ClearOpeningCharacters"));
             patch.Patch(Native(typeof(EconomyUtils), "TickEconomy"), transpiler: Hook("PatchMonthlyIncome"));
+            ColdWarInflation.Install(patch);
             ColdWarBudgetIncome.Install(patch);
             ColdWarLawBribes.Install(patch);
             patch.Patch(Native(typeof(VariablesInfluenceUtils), "SetPolitPower"),
@@ -158,6 +159,11 @@ internal static class ColdWarPlayerGains
         return state != null && state.activatedCheats != null && state.activatedCheats.Contains(cheat);
     }
 
+    internal static int IncomeMultiplier(GameState state)
+    {
+        return HasNativeCheat(state, Cheats.DoubleIncome) ? 1 : Multiplier(state);
+    }
+
     private static IEnumerable<CodeInstruction> PatchMonthlyIncome(IEnumerable<CodeInstruction> input)
     {
         var instructions = new List<CodeInstruction>(input);
@@ -188,8 +194,8 @@ internal static class ColdWarPlayerGains
     {
         var ledger = state.lastTreasuryMonth;
         long balance = (long)state.Reserve + ledger.income - ledger.expenses;
-        int multiplier = Multiplier(state);
-        if (multiplier > 1 && ledger.income > 0 && !HasNativeCheat(state, Cheats.DoubleIncome))
+        int multiplier = IncomeMultiplier(state);
+        if (multiplier > 1 && ledger.income > 0)
         {
             long requested = (long)ledger.income * (multiplier - 1);
             // Store and credit the same amount, even when the game's integer currency reaches its limit.

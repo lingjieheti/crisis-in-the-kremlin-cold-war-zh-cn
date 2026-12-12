@@ -1,10 +1,10 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.3.0)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.4.0)
 
-## 玩家收益倍率 1.3.0
+## 玩家收益倍率 1.4.0
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.3.0/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.4.0/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
 
@@ -16,7 +16,15 @@
 
 现有存档沿用已选倍率，新规则从下一次月结生效。之前结算的月份按当时的账目显示。自由模式若启用了游戏自带的某项双倍，该项按原生双倍结算。
 
-模组适用于 Steam Windows **1.2.5.8 热修（构建 26995703）**，可以与简体中文汉化同时启用。1.3.0 已使用此构建的游戏程序集编译，并通过模拟界面检查，尚未在实际战役中验证。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。可以在创建角色前先选择倍率。
+模组适用于 Steam Windows **1.2.5.8 热修（构建 26995703）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
+
+### 转型经济与市场经济的通胀
+
+计算财政支出对物价的影响时，游戏先将总支出除以生效的收入倍率。开 7 倍、月支出 35,000 时，通胀按 5,000 计算，国库仍扣 35,000。投资效果、商品供应、利率和市场周期沿用游戏规则。计划经济、关闭倍率或启用原生双倍收入时保留原版通胀规则。
+
+在预算页悬停「累计通货膨胀」可看到折算过程。调整预算或利率时，提示先按当前供给估算。月结推演完成后，总涨幅和下月累计通胀会自动刷新，分项仍按当前供给估算。月内发生的事件和决策可能改变实际结果。
+
+旧存档保留已有物价。若累计通胀偏高，先观察调整后的下月预测，再决定是否临时加息或削减支出。物价回稳后及时复核利率和财政收支，持续高利率会拖累生产与就业。
 
 ### 一键贿赂通过法律
 
