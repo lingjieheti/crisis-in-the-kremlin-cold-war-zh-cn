@@ -62,6 +62,9 @@ internal static class ColdWarPlayerGains
             ColdWarInflation.Install(patch);
             ColdWarBudgetIncome.Install(patch);
             ColdWarLawBribes.Install(patch);
+            ColdWarFactionConspiracies.Install(patch);
+            ColdWarMassBribe.Install(patch);
+            ColdWarDirectFaction.Install(patch);
             patch.Patch(Native(typeof(VariablesInfluenceUtils), "SetPolitPower"),
                 prefix: Hook("CapturePoliticalPower"), postfix: Hook("FinishPoliticalPower"));
             patch.Patch(Native(typeof(ResearchUtils), "ComputeSciencePointsOfThisTurn"),
