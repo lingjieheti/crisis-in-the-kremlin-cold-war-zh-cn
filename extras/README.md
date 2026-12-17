@@ -1,10 +1,12 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.2)
 
-## 玩家收益倍率 1.5.1
+## 玩家收益倍率 1.5.2
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.1/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+本版恢复了游戏更新后消失的「一键贿赂全员」和「贿赂改派」，并适配新版月结和预算提示。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
+
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.2/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
 
@@ -16,7 +18,7 @@
 
 现有存档沿用已选倍率，新规则从下一次月结生效。之前结算的月份按当时的账目显示。自由模式若启用了游戏自带的某项双倍，该项按原生双倍结算。
 
-模组适用于 Steam Windows **1.2.5.8 热修（构建 26995703）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
+模组适用于 Steam Windows **1.2.5.9（构建 27481091）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
 
 ### 转型经济与市场经济的通胀
 
@@ -36,7 +38,7 @@
 
 ### 一键贿赂全员和即时改派
 
-在「政治家」界面上方、姓名搜索框左侧，点击「一键贿赂全员」。每补 1 点好感花费 1 政治点，目标是所有在世的非玩家政治家。好感已满的人会跳过。确认前会显示人数、总费用和预计余额。当前列表的姓名、职务和派系筛选不影响范围。
+在「政治家」界面上方、姓名搜索框左侧，点击「一键贿赂全员」。确认后，目标人物对你的好感补到 100。每补 1 点好感花费 1 政治点，目标是所有在世的非玩家政治家。好感已满的人会跳过。确认前会显示人数、总费用和预计余额。当前列表的姓名、职务和派系筛选不影响范围。
 
 打开人物详情，在右下方点击「贿赂改派」。花费 100 政治点，可在其余七个派系中任选一项，确认后立即改派。菜单会标出被取缔的派系。改派时保留原有职位和政治局席位，派系禁令继续按游戏规则生效。
 

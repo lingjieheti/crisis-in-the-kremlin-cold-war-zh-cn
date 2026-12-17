@@ -9,7 +9,7 @@ import zipfile
 
 
 HERE = Path(__file__).resolve().parent
-ASSEMBLY_SHA = "72272a0cccd9a9814d69a8ca32744c0b9f80ab366831c5db45e16cc2730b3305"
+ASSEMBLY_SHA = "33efdcf647c4fab3a180722a5fb8f41576fbb92e4b901b18c7de54bbe514c3f3"
 HARMONY_SHA = "f07af11a0d62447e7e1b6e3fcf1e28fc75d9f8d1abf2d6ee79aabcdc4db43e88"
 MOD_ID = "coldwar-player-gains"
 

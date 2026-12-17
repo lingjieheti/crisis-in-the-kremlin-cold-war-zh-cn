@@ -16,7 +16,7 @@ using HarmonyLib;
 [ModEntryPoint]
 public static class ColdWarPlayerGainsEntry
 {
-    private const string SupportedProgram = "72272A0CCCD9A9814D69A8CA32744C0B9F80AB366831C5DB45E16CC2730B3305";
+    private const string SupportedProgram = "33EFDCF647C4FAB3A180722A5FB8F41576FBB92E4B901B18C7DE54BBE514C3F3";
 
     [ModEntryPoint]
     public static void Initialize()
@@ -170,17 +170,23 @@ internal static class ColdWarPlayerGains
     private static IEnumerable<CodeInstruction> PatchMonthlyIncome(IEnumerable<CodeInstruction> input)
     {
         var instructions = new List<CodeInstruction>(input);
+        var incomeField = AccessTools.DeclaredField(typeof(TreasuryMonth), "income");
         var expensesField = AccessTools.DeclaredField(typeof(TreasuryMonth), "expenses");
         var reserveGetter = AccessTools.PropertyGetter(typeof(GameState), "Reserve");
         var reserveSetter = AccessTools.PropertySetter(typeof(GameState), "Reserve");
         int reserveStore = instructions.FindIndex(i => i.Calls(reserveSetter));
         int start = reserveStore - 7;
-        if (start < 1 ||
+        // Match the income and expense values written to the ledger. The GDP
+        // snapshot added in 1.2.5.9 shifted both locals by one slot.
+        if (start < 6 ||
             instructions.FindLastIndex(i => i.Calls(reserveSetter)) != reserveStore ||
+            instructions[start - 5].opcode != OpCodes.Stfld || !Equals(instructions[start - 5].operand, incomeField) ||
             instructions[start - 1].opcode != OpCodes.Stfld || !Equals(instructions[start - 1].operand, expensesField) ||
             instructions[start].opcode != OpCodes.Ldarg_0 || instructions[start + 1].opcode != OpCodes.Dup ||
-            !instructions[start + 2].Calls(reserveGetter) || instructions[start + 3].opcode != OpCodes.Ldloc_3 ||
-            instructions[start + 4].opcode != OpCodes.Ldloc_S || instructions[start + 5].opcode != OpCodes.Sub ||
+            !instructions[start + 2].Calls(reserveGetter) ||
+            !SameLocalLoad(instructions[start + 3], instructions[start - 6]) ||
+            !SameLocalLoad(instructions[start + 4], instructions[start - 2]) ||
+            instructions[start + 5].opcode != OpCodes.Sub ||
             instructions[start + 6].opcode != OpCodes.Add)
             throw new InvalidOperationException("Unexpected monthly treasury settlement");
 
@@ -191,6 +197,11 @@ internal static class ColdWarPlayerGains
         instructions[reserveStore].operand = Native(typeof(ColdWarPlayerGains), "ApplyMonthlyBalance");
         instructions.RemoveRange(start + 1, 6);
         return instructions;
+    }
+
+    private static bool SameLocalLoad(CodeInstruction a, CodeInstruction b)
+    {
+        return a.IsLdloc() && a.opcode == b.opcode && Equals(a.operand, b.operand);
     }
 
     private static void ApplyMonthlyBalance(GameState state)

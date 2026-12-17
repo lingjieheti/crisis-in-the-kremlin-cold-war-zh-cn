@@ -33,25 +33,33 @@ internal static class ColdWarBudgetIncome
         var code = new List<CodeInstruction>(input);
         var income = AccessTools.DeclaredField(typeof(EconomySceneController), "income");
         int amount = code.FindIndex(i => i.opcode == OpCodes.Ldstr && Equals(i.operand, "{0:+0;-#}"));
-        int hint = code.FindIndex(i => i.opcode == OpCodes.Ldstr && Equals(i.operand, "income_details_hint"));
+        int hint = code.FindIndex(StoresIncomeLines);
         if (amount < 1 || hint <= amount + 3 || amount + 2 >= code.Count ||
             code[amount - 1].opcode != OpCodes.Ldfld || !Equals(code[amount - 1].operand, income) ||
             code[amount + 1].opcode != OpCodes.Ldloc_3 || code[amount + 2].opcode != OpCodes.Box ||
             !Equals(code[amount + 2].operand, typeof(int)) ||
-            code[hint - 2].opcode != OpCodes.Ldstr || !Equals(code[hint - 2].operand, "<color=purple>") ||
-            code[hint - 1].opcode != OpCodes.Ldstr || !Equals(code[hint - 1].operand, "economic_window"))
+            code.FindLastIndex(StoresIncomeLines) != hint || code[hint].labels.Count != 0 ||
+            !code[hint - 1].Calls(typeof(object).GetMethod("ToString", Type.EmptyTypes)))
         {
             throw new InvalidOperationException("Unexpected budget income display");
         }
 
-        // The displayed base total is already in local 3. Leave this local
-        // unchanged for the native chart and income breakdown.
-        code.Insert(hint - 1, new CodeInstruction(OpCodes.Ldloc_3));
-        code.Insert(hint, new CodeInstruction(OpCodes.Call,
+        // The live tooltip reads incomeLines from a closure in 1.2.5.9.
+        // Keep its callback and the base total used by the chart intact.
+        code.Insert(hint, new CodeInstruction(OpCodes.Ldloc_3));
+        code.Insert(hint + 1, new CodeInstruction(OpCodes.Call,
             AccessTools.DeclaredMethod(typeof(ColdWarBudgetIncome), "WithIncomeBonus")));
         code.Insert(amount + 2, new CodeInstruction(OpCodes.Call,
             AccessTools.DeclaredMethod(typeof(ColdWarBudgetIncome), "DisplayIncome")));
         return code;
+    }
+
+    private static bool StoresIncomeLines(CodeInstruction instruction)
+    {
+        var field = instruction.operand as FieldInfo;
+        return instruction.opcode == OpCodes.Stfld && field != null &&
+            field.Name == "incomeLines" && field.FieldType == typeof(string) &&
+            field.DeclaringType.DeclaringType == typeof(EconomySceneController);
     }
 
     private static IEnumerable<CodeInstruction> PatchIncomeDonut(IEnumerable<CodeInstruction> input)
