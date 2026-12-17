@@ -63,12 +63,7 @@ internal static class ColdWarDirectFaction
             MissingPoints(state);
             return;
         }
-        var options = Choices(state, from);
-        if (options.Count == 0)
-        {
-            Notice(L("当前没有可转入的合法派系。", "Нет доступных легальных фракций.", "No other legal faction is available."));
-            return;
-        }
+        var options = Choices(from);
         var picker = new GameObject(PickerName, typeof(RectTransform), typeof(Image));
         var overlay = (RectTransform)picker.transform;
         overlay.SetParent(detail.transform, false);
@@ -88,7 +83,10 @@ internal static class ColdWarDirectFaction
         {
             var type = options[i];
             var to = ConspiracyUtils.GetFactionTrait(type).Value;
-            MakeButton(plate, "ColdWarFactionChoice" + (int)type, FactionName(state, to), font,
+            string choiceLabel = FactionName(state, to);
+            if (IsBanned(state, to))
+                choiceLabel += L("（取缔中）", " (запрещена)", " (banned)");
+            MakeButton(plate, "ColdWarFactionChoice" + (int)type, choiceLabel, font,
                 new Vector2(i % 2 == 0 ? -124f : 124f, 47f - (i / 2) * 47f), new Vector2(234f, 40f), delegate
                 {
                     Close(picker);
@@ -103,15 +101,21 @@ internal static class ColdWarDirectFaction
         Traits from, ConspiracyType type, Traits to)
     {
         DateTime date = state.date;
+        bool banned = IsBanned(state, to);
+        string text = string.Format(L(
+            "花费 {0} 政治点，让 {1} 立即改派。\n{2} → {3}。\n改派时保留现有职位和政治局席位。",
+            "Потратить {0} политических очков на немедленную смену фракции политика {1}.\n{2} → {3}.\nПри смене сохраняются должности и место в Политбюро.",
+            "Spend {0} political power to switch {1} immediately.\n{2} → {3}.\nThey keep their posts and Politburo seat at the time of the switch."),
+            Cost, PoliticUtils.GetPoliticFullName(state, character), FactionName(state, from), FactionName(state, to));
+        if (banned)
+            text += "\n\n" + L("该派系处于取缔状态，改派后仍受游戏原有的派系禁令约束。",
+                "Фракция запрещена. Ограничения запрета остаются в силе.",
+                "This faction is banned. Its in-game restrictions still apply.");
         bool answered = false;
         MessageManager.inst.AddMessage(new MessageManager.Message
         {
             headerText = Title(),
-            messageText = string.Format(L(
-                "花费 {0} 政治点，让 {1} 立即改派。\n{2} → {3}。\n改派后保留现有职位和政治局席位。",
-                "Потратить {0} политических очков на немедленную смену фракции политика {1}.\n{2} → {3}.\nДолжности и место в Политбюро сохраняются.",
-                "Spend {0} political power to switch {1} immediately.\n{2} → {3}.\nThey keep their posts and Politburo seat."),
-                Cost, PoliticUtils.GetPoliticFullName(state, character), FactionName(state, from), FactionName(state, to)),
+            messageText = text,
             buttonsNumber = 2,
             firstButtonText = L("确认改派", "Подтвердить", "Confirm switch"),
             secondButtonText = L("取消", "Отмена", "Cancel"),
@@ -125,7 +129,7 @@ internal static class ColdWarDirectFaction
                     !ReferenceEquals(GameStateManager.inst.GameState, state) || date != state.date ||
                     (Characters)Selected.GetValue(detail) != character) return;
                 Traits current;
-                if (!TryGetCurrent(state, character, out current) || current != from || !IsLegal(state, to))
+                if (!TryGetCurrent(state, character, out current) || current != from || IsBanned(state, to) != banned)
                 {
                     Notice(L("人物或派系状态已变化，请重新选择。", "Положение изменилось. Выберите фракцию заново.",
                         "The politician or faction changed. Choose again."));
@@ -174,22 +178,22 @@ internal static class ColdWarDirectFaction
         return count == 1;
     }
 
-    private static List<ConspiracyType> Choices(GameState state, Traits current)
+    private static List<ConspiracyType> Choices(Traits current)
     {
         var options = new List<ConspiracyType>();
         for (var type = ConspiracyType.ChangeFactionSocPat; type <= ConspiracyType.ChangeFactionDem; type++)
         {
             var trait = ConspiracyUtils.GetFactionTrait(type);
-            if (trait.HasValue && trait.Value != current && IsLegal(state, trait.Value)) options.Add(type);
+            if (trait.HasValue && trait.Value != current) options.Add(type);
         }
         return options;
     }
 
-    private static bool IsLegal(GameState state, Traits trait)
+    private static bool IsBanned(GameState state, Traits trait)
     {
         FactionState faction;
         return state.factionsStates.TryGetValue(PoliticUtils.GetFactionFromTrait(trait), out faction) &&
-            faction.factionBanState == FactionState.FactionBanState.Legal;
+            faction.factionBanState == FactionState.FactionBanState.Banned;
     }
 
     private static string FactionName(GameState state, Traits trait)
