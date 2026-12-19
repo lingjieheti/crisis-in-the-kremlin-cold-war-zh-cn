@@ -1,12 +1,12 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.2)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.3)
 
-## 玩家收益倍率 1.5.2
+## 玩家收益倍率 1.5.3
 
-本版恢复了游戏更新后消失的「一键贿赂全员」和「贿赂改派」，并适配新版月结和预算提示。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
+本版新增「批量改派」，并支持 Steam 1.2.5.9 的两次构建。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.2/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.3/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
 
@@ -18,7 +18,7 @@
 
 现有存档沿用已选倍率，新规则从下一次月结生效。之前结算的月份按当时的账目显示。自由模式若启用了游戏自带的某项双倍，该项按原生双倍结算。
 
-模组适用于 Steam Windows **1.2.5.9（构建 27481091）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
+模组适用于 Steam Windows **1.2.5.9（构建 27481091、27499628）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
 
 ### 转型经济与市场经济的通胀
 
@@ -43,6 +43,12 @@
 打开人物详情，在右下方点击「贿赂改派」。花费 100 政治点，可在其余七个派系中任选一项，确认后立即改派。菜单会标出被取缔的派系。改派时保留原有职位和政治局席位，派系禁令继续按游戏规则生效。
 
 人物详情里的「开始阴谋… → 政治派系变更」也支持针对政治局委员，仍按游戏的忠诚度和进度规则结算。
+
+### 批量改派
+
+在「政治家」页面，用派系、职务或姓名筛选人物，再点顶部「批量改派」。清空筛选时，会处理整份名单中符合改派条件的政治家。选择目标派系后，可以看到人数和总价。每人花费 100 政治点，已经同派的人自动跳过。余额不足或取消确认时，整批不执行。
+
+批量改派立即生效，保留人物当时的职务和政治局席位。被取缔的派系也可选择，菜单会标注「取缔中」。后续的派系禁令与人物剧情仍按游戏规则生效。
 
 [源码、构建方法和项目依赖](player-gains/README.md)
 

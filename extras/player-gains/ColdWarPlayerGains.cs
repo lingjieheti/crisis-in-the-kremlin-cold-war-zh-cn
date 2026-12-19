@@ -17,6 +17,7 @@ using HarmonyLib;
 public static class ColdWarPlayerGainsEntry
 {
     private const string SupportedProgram = "33EFDCF647C4FAB3A180722A5FB8F41576FBB92E4B901B18C7DE54BBE514C3F3";
+    private const string SupportedHotfix = "6F4528DE2063C45F5D7DEF2ECC6BB15BC9775A417440E5757BD6E0E04654608B";
 
     [ModEntryPoint]
     public static void Initialize()
@@ -25,7 +26,7 @@ public static class ColdWarPlayerGainsEntry
         using (var original = File.OpenRead(typeof(GameState).Assembly.Location))
         {
             var digest = BitConverter.ToString(hash.ComputeHash(original)).Replace("-", "");
-            if (digest != SupportedProgram)
+            if (digest != SupportedProgram && digest != SupportedHotfix)
             {
                 UnityEngine.Debug.LogWarning("Cold War player gain multiplier: unsupported game build.");
                 return;
@@ -65,6 +66,7 @@ internal static class ColdWarPlayerGains
             ColdWarFactionConspiracies.Install(patch);
             ColdWarMassBribe.Install(patch);
             ColdWarDirectFaction.Install(patch);
+            ColdWarBatchFaction.Install(patch);
             patch.Patch(Native(typeof(VariablesInfluenceUtils), "SetPolitPower"),
                 prefix: Hook("CapturePoliticalPower"), postfix: Hook("FinishPoliticalPower"));
             patch.Patch(Native(typeof(ResearchUtils), "ComputeSciencePointsOfThisTurn"),

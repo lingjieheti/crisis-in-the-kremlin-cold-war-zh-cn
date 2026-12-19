@@ -9,7 +9,10 @@ import zipfile
 
 
 HERE = Path(__file__).resolve().parent
-ASSEMBLY_SHA = "33efdcf647c4fab3a180722a5fb8f41576fbb92e4b901b18c7de54bbe514c3f3"
+ASSEMBLY_SHAS = {
+    "33efdcf647c4fab3a180722a5fb8f41576fbb92e4b901b18c7de54bbe514c3f3",
+    "6f4528de2063c45f5d7def2ecc6bb15bc9775a417440e5757bd6e0e04654608b",
+}
 HARMONY_SHA = "f07af11a0d62447e7e1b6e3fcf1e28fc75d9f8d1abf2d6ee79aabcdc4db43e88"
 MOD_ID = "coldwar-player-gains"
 
@@ -21,7 +24,7 @@ def digest(file):
 
 def build(game, destination, harmony, license_file):
     managed = game / "CrisisInTheKremlin2_Data/Managed"
-    if digest(managed / "Assembly-CSharp.dll") != ASSEMBLY_SHA:
+    if digest(managed / "Assembly-CSharp.dll") not in ASSEMBLY_SHAS:
         raise ValueError("Unsupported Cold War game assembly")
     if digest(harmony) != HARMONY_SHA:
         raise ValueError("Harmony release does not match its published SHA-256")
@@ -47,10 +50,10 @@ def build(game, destination, harmony, license_file):
                     str(HERE / "ColdWarLawBribes.cs"),
                     str(HERE / "ColdWarLawBribeButton.cs"), str(HERE / "ColdWarLawBribeText.cs"),
                     str(HERE / "ColdWarFactionConspiracies.cs"), str(HERE / "ColdWarMassBribe.cs"),
-                    str(HERE / "ColdWarDirectFaction.cs")], check=True)
+                    str(HERE / "ColdWarDirectFaction.cs"), str(HERE / "ColdWarBatchFaction.cs")], check=True)
     manifest = dict(
         modType="CSharp", displayedName="玩家收益倍率", id=MOD_ID, minVersion="1.2.5", maxVersion="1.2.5",
-        description="开局可选 2–10 倍月收入、政治资本、科研和人物初始点数。转型和市场经济按倍率折算通胀支出。法律页支持一键贿赂，政治家页可花政治点补满全员好感或即时改派。改变阵营阴谋可选择政治局委员。",
+        description="开局可选 2–10 倍月收入、政治资本、科研和人物初始点数。转型和市场经济适配通胀。法律页支持一键贿赂，政治家页支持补满全员好感、单人改派和按筛选批量改派。",
         electionsInDemocracies=True, ordinaryEvents=True, dialogEvents=True, newspaperEvents=True,
         superEvents=True, crisisEvents=True, scienceDecisions=True, startDecisions=True, otherDecisions=True,
         scienceModificators=True, startModificators=True, otherModificators=True, disabledEvents=[],

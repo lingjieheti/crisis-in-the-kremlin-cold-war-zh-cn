@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 internal static class ColdWarDirectFaction
 {
-    private const int Cost = 100;
+    internal const int Cost = 100;
     private const string ActionName = "ColdWarDirectFactionButton";
     private const string PickerName = "ColdWarFactionPicker";
     private static readonly FieldInfo Selected = AccessTools.DeclaredField(typeof(DetailedPoliticWindowController), "selectedCharacter");
@@ -63,10 +63,19 @@ internal static class ColdWarDirectFaction
             MissingPoints(state);
             return;
         }
-        var options = Choices(from);
-        var picker = new GameObject(PickerName, typeof(RectTransform), typeof(Image));
+        ShowPicker(detail.transform, PickerName, font, Title(),
+            PoliticUtils.GetPoliticFullName(state, character) + "\n" +
+            L("当前派系  ", "Текущая фракция  ", "Current faction  ") + FactionName(state, from),
+            state, Choices(from), null, type =>
+                Confirm(detail, state, character, from, type, ConspiracyUtils.GetFactionTrait(type).Value));
+    }
+
+    internal static void ShowPicker(Transform parent, string name, TMP_FontAsset font, string title, string summary,
+        GameState state, List<ConspiracyType> options, Func<Traits, int> affected, Action<ConspiracyType> select)
+    {
+        var picker = new GameObject(name, typeof(RectTransform), typeof(Image));
         var overlay = (RectTransform)picker.transform;
-        overlay.SetParent(detail.transform, false);
+        overlay.SetParent(parent, false);
         Stretch(overlay, 0f);
         picker.GetComponent<Image>().color = new Color32(8, 7, 4, 180);
 
@@ -75,10 +84,8 @@ internal static class ColdWarDirectFaction
         plate.SetParent(overlay, false);
         plate.sizeDelta = new Vector2(532f, 360f);
         frame.GetComponent<Image>().color = new Color32(58, 48, 34, 255);
-        MakeText(plate, "Heading", Title(), font, new Vector2(0f, 147f), new Vector2(494f, 38f), 28f);
-        MakeText(plate, "CurrentFaction", PoliticUtils.GetPoliticFullName(state, character) + "\n" +
-            L("当前派系  ", "Текущая фракция  ", "Current faction  ") + FactionName(state, from),
-            font, new Vector2(0f, 100f), new Vector2(494f, 58f), 21f);
+        MakeText(plate, "Heading", title, font, new Vector2(0f, 147f), new Vector2(494f, 38f), 28f);
+        MakeText(plate, "CurrentFaction", summary, font, new Vector2(0f, 100f), new Vector2(494f, 58f), 21f);
         for (int i = 0; i < options.Count; i++)
         {
             var type = options[i];
@@ -86,12 +93,17 @@ internal static class ColdWarDirectFaction
             string choiceLabel = FactionName(state, to);
             if (IsBanned(state, to))
                 choiceLabel += L("（取缔中）", " (запрещена)", " (banned)");
-            MakeButton(plate, "ColdWarFactionChoice" + (int)type, choiceLabel, font,
+            int count = affected == null ? 1 : affected(to);
+            if (affected != null)
+                choiceLabel += "\n" + string.Format(L("{0} 人 · {1:N0} 政治点", "{0} чел. · {1:N0} ПО", "{0} people · {1:N0} PP"),
+                    count, count * Cost);
+            var button = MakeButton(plate, "ColdWarFactionChoice" + (int)type, choiceLabel, font,
                 new Vector2(i % 2 == 0 ? -124f : 124f, 47f - (i / 2) * 47f), new Vector2(234f, 40f), delegate
                 {
                     Close(picker);
-                    Confirm(detail, state, character, from, type, to);
+                    select(type);
                 });
+            button.interactable = count > 0;
         }
         MakeButton(plate, "ColdWarFactionClose", L("取消", "Отмена", "Cancel"), font,
             new Vector2(0f, -144f), new Vector2(180f, 38f), () => Close(picker));
@@ -140,15 +152,7 @@ internal static class ColdWarDirectFaction
                     MissingPoints(state);
                     return;
                 }
-                // Reuse the native faction-change outcome without scheduling a conspiracy.
-                ConspiracyUtils.EndConspiracy(state, new ConspiracyInfo
-                {
-                    type = type,
-                    leader = state.gameCharacter,
-                    conspiracyPoliticTarget = character,
-                    dateStart = state.date,
-                    power = 100f
-                }, true);
+                ApplyOutcome(state, character, type);
                 if (PoliticUtils.GetFactionFromPolitician(state, character) != PoliticUtils.GetFactionFromTrait(to)) return;
                 state.PoliticalPower -= Cost;
                 var politics = UnityEngine.Object.FindObjectOfType<PoliticsWindowController>();
@@ -160,7 +164,20 @@ internal static class ColdWarDirectFaction
         });
     }
 
-    private static bool TryGetCurrent(GameState state, Characters character, out Traits current)
+    internal static void ApplyOutcome(GameState state, Characters character, ConspiracyType type)
+    {
+        // Use the native outcome without adding a pending conspiracy or a success-history entry.
+        ConspiracyUtils.EndConspiracy(state, new ConspiracyInfo
+        {
+            type = type,
+            leader = state.gameCharacter,
+            conspiracyPoliticTarget = character,
+            dateStart = state.date,
+            power = 100f
+        }, true);
+    }
+
+    internal static bool TryGetCurrent(GameState state, Characters character, out Traits current)
     {
         current = default(Traits);
         Backend.Gamedesign.CharacterInfo info;
@@ -178,7 +195,7 @@ internal static class ColdWarDirectFaction
         return count == 1;
     }
 
-    private static List<ConspiracyType> Choices(Traits current)
+    internal static List<ConspiracyType> Choices(Traits? current)
     {
         var options = new List<ConspiracyType>();
         for (var type = ConspiracyType.ChangeFactionSocPat; type <= ConspiracyType.ChangeFactionDem; type++)
@@ -189,19 +206,19 @@ internal static class ColdWarDirectFaction
         return options;
     }
 
-    private static bool IsBanned(GameState state, Traits trait)
+    internal static bool IsBanned(GameState state, Traits trait)
     {
         FactionState faction;
         return state.factionsStates.TryGetValue(PoliticUtils.GetFactionFromTrait(trait), out faction) &&
             faction.factionBanState == FactionState.FactionBanState.Banned;
     }
 
-    private static string FactionName(GameState state, Traits trait)
+    internal static string FactionName(GameState state, Traits trait)
     {
         return HighCouncilUtils.GetFactionName(state, PoliticUtils.GetFactionFromTrait(trait));
     }
 
-    private static Button MakeButton(Transform parent, string name, string text, TMP_FontAsset font,
+    internal static Button MakeButton(Transform parent, string name, string text, TMP_FontAsset font,
         Vector2 position, Vector2 size, UnityEngine.Events.UnityAction click)
     {
         var item = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
