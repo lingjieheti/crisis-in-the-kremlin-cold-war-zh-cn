@@ -44,7 +44,7 @@ def main():
     command = [sys.executable, "-B", "-u", "-X", "utf8"]
     sys.path.insert(0, str(backend.parent))
     import patch as coldwar_patch
-    if action == "install" and not coldwar_patch.has_local_base():
+    if action == "install" and not coldwar_patch.has_local_base(build=coldwar_patch.language_data(game)[0]):
         result = subprocess.run([*command, str(ROOT / "tools/workshop.py"), "coldwar", "--game-dir", str(game)])
         if result.returncode:
             return result.returncode

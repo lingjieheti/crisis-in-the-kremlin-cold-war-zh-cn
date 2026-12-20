@@ -22,12 +22,47 @@ import audit
 
 
 class PortableBackendTests(unittest.TestCase):
+    def test_regions_generation_selects_compatible_workshop_and_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            profile = Path(temp)
+            (profile / "mods" / patch.MOD).mkdir(parents=True)
+            receipt = profile / ".zhcn-coldwar-install.json"
+            for build, digest in patch.OUTPUT_XML.items():
+                with self.subTest(build=build):
+                    receipt.write_bytes(patch.json_bytes({"format": 1, "files": {"text.xml": digest}}))
+                    self.assertTrue(patch.has_local_base(profile, build))
+                    self.assertEqual(patch.has_local_base(profile, patch.BUILD), build == patch.BUILD)
+                    expected = patch.XML_HASH if build == patch.BUILD else patch.ARCHIVE_XML_HASH
+                    self.assertEqual(patch.base_hash(build), expected)
+            receipt.write_bytes(patch.json_bytes({"format": 1, "files": {"text.xml": "unknown"}}))
+            self.assertFalse(patch.has_local_base(profile, patch.BUILD))
+
+    @unittest.skipUnless(os.environ.get("COLDWAR_TEST_REGIONS_GAME") and os.environ.get("COLDWAR_TEST_REGIONS_BASE"),
+                         "requires current licensed game and workshop files")
+    def test_regions_source_output_reinstall_and_gdp(self):
+        game = Path(os.environ["COLDWAR_TEST_REGIONS_GAME"])
+        base = Path(os.environ["COLDWAR_TEST_REGIONS_BASE"])
+        build, english = patch.language_data(game)
+        self.assertEqual(build, patch.BUILD)
+        target = patch.render(base, build, english)["text.xml"]
+        self.assertEqual(patch.sha(target), patch.OUTPUT_XML[build])
+        self.assertEqual(patch.render_text(target, build), target)
+        en, zh = audit.leaves(english), audit.leaves(target)
+        reviewed = patch.read_json(HERE / "build27532544.zh-CN.json")
+        self.assertTrue(en.keys() <= zh.keys())
+        for key, text in reviewed.items():
+            self.assertEqual(zh[key], (text, en[key][1]))
+        self.assertIn("预算先支付进口支出", zh["/statistic_values_descs/GDP"][0])
+        self.assertIn("逐渐接近上限", zh["/statistic_values_descs/GDP"][0])
+        with self.assertRaisesRegex(ValueError, "工坊"):
+            patch.render_text(b"incorrect workshop payload", build, english)
+
     def test_budget_detail_links_have_independent_title_and_body(self):
         source = """<loc><expense_type><expense_type26>服务业投入</expense_type26></expense_type>
         <expense_desc><expense_type26_b>旧摘要</expense_type26_b></expense_desc>
         <statistic_values_names/><statistic_values_descs/></loc>""".encode()
-        result = patch.review_detail_tooltips(source, patch.BUILD)
-        self.assertEqual(result, patch.review_detail_tooltips(result, patch.BUILD))
+        result = patch.review_detail_tooltips(source, patch.NOV28_BUILD)
+        self.assertEqual(result, patch.review_detail_tooltips(result, patch.NOV28_BUILD))
         doc = patch.ET.fromstring(result)
         title = patch.BUDGET_DETAIL_KEY + "26"
         link = doc.findtext("expense_desc/expense_type26_b")
@@ -40,7 +75,7 @@ class PortableBackendTests(unittest.TestCase):
         self.assertIn("<nobr><b><size=108%>−1.1</size></b></nobr>", body)
         self.assertIn("</line-height></align>", body)
         previous = result.replace("固定后悬停".encode(), "固定后将鼠标移到链接上".encode())
-        self.assertEqual(patch.review_detail_tooltips(previous, patch.BUILD), result)
+        self.assertEqual(patch.review_detail_tooltips(previous, patch.NOV28_BUILD), result)
 
     def test_tooltip_values_keep_signs_percentages_and_units_together(self):
         template = '<color=#A11325>到 1985-03-01，投入 60 点时 −1.1，成效 +7.5%。</color> 每 {0} 个月，数值 -0.2。'
@@ -80,7 +115,7 @@ class PortableBackendTests(unittest.TestCase):
             asset.write_bytes(data)
             current = font_patch.CURRENT._replace(original=patch.sha(data))
             with mock.object(font_patch,"CURRENT",current):
-                patch.check_font_build(asset,patch.BUILD)
+                patch.check_font_build(asset,patch.NOV28_BUILD)
                 with self.assertRaisesRegex(ValueError,"不同 Steam 构建"):
                     patch.check_font_build(asset,patch.PLANETARIUM_BUILD)
             self.assertEqual(asset.read_bytes(),data)
@@ -119,17 +154,17 @@ class PortableBackendTests(unittest.TestCase):
         def read(path):
             return edits.copy() if path.name == "build26977018.zh-CN.json" else {}
         with mock.object(patch,"read_json",side_effect=read), mock.object(patch,"ECONOMY_XML",old_sha), \
-                mock.object(patch,"GENERATIONS",(old_sha,new_sha)), mock.dict(patch.OUTPUT_XML,{patch.BUILD:new_sha}), \
+                mock.object(patch,"GENERATIONS",(old_sha,new_sha)), mock.dict(patch.OUTPUT_XML,{patch.NOV28_BUILD:new_sha}), \
                 mock.object(patch, "review_achievements_settings", side_effect=lambda xml, build: xml), \
                 mock.object(patch,"legacy_text",return_value=base), mock.object(patch,"release_edits",side_effect=lambda xml:xml):
             for source in (base,old,expected):
-                self.assertEqual(patch.render_text(source,patch.BUILD,new_source),expected)
+                self.assertEqual(patch.render_text(source,patch.NOV28_BUILD,new_source),expected)
 
     def test_condition_arguments_and_other_names_survive_country_cleanup(self):
         source = """<t><player_country_desc><union>联盟-U</union><compound>立陶宛－白俄罗斯-LBR</compound>
         <republic_of_country>{0}-REP</republic_of_country></player_country_desc>
         <conditions><religionModif0>国教{0}</religionModif0><state_religion>国教</state_religion></conditions></t>""".encode()
-        for build in (patch.LEGACY_BUILD, patch.NOV26_BUILD, patch.BUILD):
+        for build in (patch.LEGACY_BUILD, patch.NOV26_BUILD, patch.NOV28_BUILD):
             output = patch.ET.fromstring(patch.review_condition_labels(source, build))
             suffixes = build == patch.LEGACY_BUILD
             self.assertEqual(output.findtext("player_country_desc/union"), "联盟-U" if suffixes else "联盟")
@@ -140,13 +175,13 @@ class PortableBackendTests(unittest.TestCase):
 
     def test_compact_header_and_settings_preserve_their_builds(self):
         source = "<t><achievements_window><session_no_game>旧说明</session_no_game></achievements_window><settings><language>语言（English 为中文）</language><modif_level_table>旧设置</modif_level_table></settings></t>".encode()
-        for build in (patch.NOV26_BUILD, patch.BUILD):
+        for build in (patch.NOV26_BUILD, patch.NOV28_BUILD):
             result = patch.review_achievements_settings(source, build)
             self.assertEqual(result, patch.review_achievements_settings(result, build))
             tree = patch.ET.fromstring(result)
             self.assertEqual(tree.findtext("achievements_window/session_no_game"), "进入对局可查看已满足的条件")
             self.assertEqual(tree.findtext("settings/modif_level_table"),
-                             "显示各级修正效果说明" if build == patch.BUILD else "旧设置")
+                             "显示各级修正效果说明" if build == patch.NOV28_BUILD else "旧设置")
 
     def test_merge_uses_current_tree_indexed_leaves_and_new_attributes(self):
         old = b'<t><s><slot id="old">a</slot><slot>b</slot><obsolete>x</obsolete></s></t>'
@@ -167,9 +202,9 @@ class PortableBackendTests(unittest.TestCase):
             asset = root / patch.RESOURCE
             asset.parent.mkdir()
             layouts = {tag:{"en":(off, len(buf), patch.sha(buf))} for tag, off, buf in
-                       ((patch.BUILD, 4,b'new'), (patch.LEGACY_BUILD, 0,b'old'))}
+                       ((patch.NOV28_BUILD, 4,b'new'), (patch.LEGACY_BUILD, 0,b'old'))}
             with mock.object(patch,'LANGUAGES',layouts):
-                for tag, raw, english in ((patch.BUILD,b'xxxxnew',b'new'),
+                for tag, raw, english in ((patch.NOV28_BUILD,b'xxxxnew',b'new'),
                                           (patch.LEGACY_BUILD,b'old',b'old')):
                     asset.write_bytes(raw)
                     self.assertEqual(patch.language_data(root), (tag,english))
@@ -347,10 +382,10 @@ class RealUpgradeTests(unittest.TestCase):
             # The local player might already have v1.2.3. Start the fixture from
             # the player's verified stock backup if that is the case.
             assembly = game_copy/patch.runtime_ui.FILE
-            if patch.sha(assembly.read_bytes()) == patch.runtime_ui.ASSEMBLIES[patch.BUILD][1]:
-                backup = game_paths.user_data()/(".zhcn-original-assembly-"+patch.BUILD+".dll")
+            if patch.sha(assembly.read_bytes()) == patch.runtime_ui.ASSEMBLIES[patch.NOV28_BUILD][1]:
+                backup = game_paths.user_data()/(".zhcn-original-assembly-"+patch.NOV28_BUILD+".dll")
                 shutil.copyfile(backup,assembly)
-            patch.display_layout.manage(game_copy,patch.BUILD,"restore")
+            patch.display_layout.manage(game_copy,patch.NOV28_BUILD,"restore")
             patch.run(args)
             args.action = "verify"
             patch.run(args)

@@ -26,8 +26,14 @@ class AssetLayout(NamedTuple):
     data_start: int
     object_start: int
     backup: str
+    entry: int = ENTRY
+    path_id: int = 145
 
 
+REGIONS_DELTA_SHA = "7e1b97fae6470daf4252bbfb0400ce841c7a73fc9c845a8aa7b5a46f5b138d25"
+REGIONS_FONT_SHA = "fa49fc3118a9cf02cec981007bd0ee85d5d126a3b8e4cc0b2dfadfb999a0022b"
+REGIONS = AssetLayout("f11d101b986fc5cf90778d5924dceb4a90020b3650a50a7e1a5bc528cb7315a5",
+                     "f9cf35102ebb060e51ede3e7f03165e1b4638c99a8617b8bb29fdfdb84f932d6", 32064, 13734640, ".zhcn-original-sharedassets0-27532544.assets", 3888, 147)
 CURRENT = AssetLayout(ASSET_SHA, PATCHED_SHA, DATA_START, OBJECT_START, ".zhcn-original-sharedassets0-26995703.assets")
 NOV26 = AssetLayout("73654c0044503891f33db266a7d151526e0794745149f51288c7fad0c21e4491",
                     "2b64085e01d85b540a4b441a122213bb8c6ffbf0407548a118e29b573416b470",
@@ -45,7 +51,7 @@ PREVIOUS = AssetLayout("1a60905fd2166bd95ed1378f97b687c1611ecafcb880cc8ab09783e3
                        20480, 13721160, ".zhcn-original-sharedassets0.assets")
 
 def asset_layout(checksum):
-    for layout in (CURRENT, NOV26, ECONOMY, INTERIM, PREVIOUS):
+    for layout in (REGIONS, CURRENT, NOV26, ECONOMY, INTERIM, PREVIOUS):
         if checksum in (layout.original, layout.patched):
             return layout
     raise ValueError("当前游戏字体资源与已适配的 Steam 构建不符。")
@@ -61,8 +67,8 @@ def signed(value):
     magnitude = int.from_bytes(value, "little")
     return -(magnitude & ((1 << 63) - 1)) if magnitude >> 63 else magnitude
 
-def apply_bsdiff(original, delta):
-    expect(digest(delta) == DELTA_SHA and delta[:8] == b"BSDIFF40", "字体差分文件损坏。")
+def apply_bsdiff(original, delta, expected_delta=DELTA_SHA, expected_font=NEW_FONT_SHA):
+    expect(digest(delta) == expected_delta and delta[:8] == b"BSDIFF40", "字体差分文件损坏。")
     ctl_len, diff_len, size = [signed(delta[i:i+8]) for i in (8, 16, 24)]
     pos = 32 + ctl_len
     ctl = bz2.decompress(delta[32:pos])
@@ -83,7 +89,7 @@ def apply_bsdiff(original, delta):
         oi += add + advance
         di += add
         ei += insert
-    expect(len(output) == size and digest(output) == NEW_FONT_SHA, "字体重建校验失败。")
+    expect(len(output) == size and digest(output) == expected_font, "字体重建校验失败。")
     return bytes(output)
 
 def build_assets(original, delta):
@@ -91,12 +97,15 @@ def build_assets(original, delta):
     layout = asset_layout(checksum)
     expect(checksum == layout.original, "重建字体需要该版本的 Steam 原件。")
     raw_start = layout.object_start + 96
-    expected_record = struct.pack("<qQIi", 145, layout.object_start-layout.data_start, OBJECT_SIZE, 7)
-    expect(original[ENTRY:ENTRY+24] == expected_record, "Unity 字体对象表与已测试版本不同。")
+    expected_record = struct.pack("<qQIi", layout.path_id, layout.object_start-layout.data_start, OBJECT_SIZE, 7)
+    expect(original[layout.entry:layout.entry+24] == expected_record, "Unity 字体对象表与已测试版本不同。")
     old = original[raw_start:raw_start+FONT_SIZE]
     expect(digest(old) == FONT_SHA, "未找到原始字体。")
     new = apply_bsdiff(old, delta)
-    # Relocate only Font 145. All other serialized objects retain their offsets.
+    if layout == REGIONS:
+        extra = (Path(__file__).parent / "font-regions.bsdiff").read_bytes()
+        new = apply_bsdiff(new, extra, REGIONS_DELTA_SHA, REGIONS_FONT_SHA)
+    # Relocate only the verified fallback font. All other serialized objects retain their offsets.
     obj = original[layout.object_start:raw_start-4] + struct.pack("<I",len(new)) + new
     obj += bytes((-len(obj)) % 4)
     obj += original[raw_start+FONT_SIZE:layout.object_start+OBJECT_SIZE]
@@ -104,7 +113,7 @@ def build_assets(original, delta):
     result.extend(bytes((-len(result)) % 8))
     offset = len(result)
     result.extend(obj)
-    struct.pack_into("<QI", result, ENTRY+8, offset-layout.data_start, len(obj))
+    struct.pack_into("<QI", result, layout.entry+8, offset-layout.data_start, len(obj))
     struct.pack_into(">Q", result, 24, len(result))
     return bytes(result)
 
@@ -114,13 +123,14 @@ def font_payload(asset, patched=True):
     layout = asset_layout(checksum)
     if patched:
         expect(checksum == layout.patched, "需要读取已经安装的中文字体。")
-        offset = layout.data_start + struct.unpack_from("<Q", asset, ENTRY + 8)[0] + 96
+        offset = layout.data_start + struct.unpack_from("<Q", asset, layout.entry + 8)[0] + 96
         length = struct.unpack_from("<I", asset, offset - 4)[0]
     else:
-        # A patched asset appends Font 145 and retains the original bytes in place.
+        # A patched asset appends its fallback font and retains the original bytes in place.
         offset, length = layout.object_start + 96, FONT_SIZE
     payload = asset[offset:offset + length]
-    expect(digest(payload) == (NEW_FONT_SHA if patched else FONT_SHA), "字体内容校验失败。")
+    expected = REGIONS_FONT_SHA if layout == REGIONS else NEW_FONT_SHA
+    expect(digest(payload) == (expected if patched else FONT_SHA), "字体内容校验失败。")
     return payload
 
 def asset_location(game, base=None):

@@ -125,6 +125,13 @@ def save_fields():
 
 def manage(game_dir, build, action):
     build = str(build)
+    if build == "27532544":
+        import regions_layout
+        if game_dir is None:
+            import game_paths
+            game_dir = game_paths.game_dir(FILE)
+        regions_layout.manage(Path(game_dir), action)
+        return
     if build not in newgame_layout.SCENES:
         raise ValueError("此游戏构建没有经过校验的显示设置布局。")
     if action not in ("install", "preflight", "restore", "verify"):

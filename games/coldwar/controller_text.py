@@ -11,7 +11,7 @@ import game_paths
 
 HERE = Path(__file__).resolve().parent
 ANCHOR = b'\t\t"russian"\r\n'
-PROFILE_BUILDS = {"26977018", "26995703"}
+PROFILE_BUILDS = {"26977018", "26995703", "27532544"}
 FIELDS = {
     "title": "克里姆林宫危机：冷战", "click": "点击", "rclick": "右键点击",
     "event": "打开事件", "pause": "暂停", "quicksave": "快速存档",

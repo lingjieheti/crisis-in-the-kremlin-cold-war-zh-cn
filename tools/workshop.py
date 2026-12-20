@@ -74,15 +74,20 @@ def obtain(key, game_dir=None):
     app, item, _, data_dir, sha, _ = ITEMS[key]
     game = validate(game_dir) if game_dir else locate()
     # Use the same fingerprint as the patch backend before deciding to download.
-    from patch import XML_HASH
+    from patch import BUILD, base_hash, language_data
+    build, _ = language_data(game)
+    expected = base_hash(build)
     try:
-        workshop(game, XML_HASH)
+        workshop(game, expected)
         return
     except ValueError:
         pass
+    if build != BUILD:
+        raise ValueError("旧版游戏需要相应的历史工坊底包，或先安装对应 Steam 版再使用汉化。"
+                         "如已有该版汉化，可直接离线升级。")
     print("正在通过 Steam 下载社区翻译底包…", flush=True)
     fetch(game, app, item, game / data_dir / "Plugins/x86_64/steam_api64.dll", sha)
-    workshop(game, XML_HASH)
+    workshop(game, expected)
 
 
 if __name__ == "__main__":

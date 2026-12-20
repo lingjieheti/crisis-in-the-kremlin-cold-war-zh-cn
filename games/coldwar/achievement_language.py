@@ -9,7 +9,7 @@ import game_paths
 
 PREF = "language_h1730749655"
 FIELD = "achievement_language"
-SUPPORTED = {"26977018", "26995703"}
+SUPPORTED = {"26977018", "26995703", "27532544"}
 SLOT = {"english": "ru", "russian": "en"}
 UNKNOWN = object()
 MANUAL = ("成就卡仍显示外文时，可在游戏主菜单的设置里切换语言并重启游戏。"

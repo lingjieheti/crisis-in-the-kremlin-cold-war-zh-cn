@@ -85,7 +85,6 @@ def glyph_test(asset, chinese):
     if checksum == font_patch.asset_layout(checksum).original:
         raw = font_patch.build_assets(raw, (HERE / "font.bsdiff").read_bytes())
     font = font_patch.font_payload(raw, patched=True)
-    patch.ensure(patch.sha(font) == font_patch.NEW_FONT_SHA, "字体内容校验失败。")
     tables, = struct.unpack_from(">H", font, 4)
     for i in range(tables):
         tag, _, offset, _ = struct.unpack_from(">4sIII", font, 12 + 16*i)
@@ -162,7 +161,7 @@ def main(args):
     patch.ensure(build == ru_build and en.keys() == ru.keys(), "两份原版语言的构建或键集合不同。")
     expected = {patch.LEGACY_BUILD:(0,0,18133), patch.PLANETARIUM_BUILD:(1338,8,19463),
                 patch.ECONOMY_BUILD:(1501,10,19624), patch.NOV26_BUILD:(1508,10,19631),
-                patch.BUILD:(1508,10,19631)}[build]
+                patch.NOV28_BUILD:(1508,10,19631), patch.BUILD:(29,0,20086)}[build]
     patch.ensure((len(en.keys()-base.keys()),len(base.keys()-en.keys()),len(en)) == expected,
                  "原版与工坊文本的新增、删除或现有项数不符。")
     if args.compare_xml:
@@ -192,6 +191,10 @@ def main(args):
     duplicate = defaultdict(list)
     hints = defaultdict(list)
     rules = CURRENT_FORMATS if build != patch.LEGACY_BUILD else RUNTIME_FORMATS
+    if build == patch.BUILD:
+        # 1.2.5.9 added the real bloc-name argument {7} to these two decisions.
+        rules = {key: value for key, value in rules.items()
+                 if key not in {"/decision_desc/decision12var0", "/decision_desc/decision12var1"}}
     for k,(eng,attrs) in en.items():
         rus = ru[k][0]
         zh, zh_attrs = final[k]

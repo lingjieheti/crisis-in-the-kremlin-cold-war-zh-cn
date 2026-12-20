@@ -30,7 +30,8 @@ MOD = "zhcn-coldwar-local"
 ORIGINAL_ID = "114514"
 ITEM = "3523398274"
 GAME = "1922740"
-BUILD = "26995703"
+BUILD = "27532544"
+NOV28_BUILD = "26995703"
 NOV26_BUILD = "26977018"
 ECONOMY_BUILD = "26955082"
 PLANETARIUM_BUILD = "26891377"
@@ -38,6 +39,10 @@ LEGACY_BUILD = "26243566"
 RESOURCE = Path("CrisisInTheKremlin2_Data/resources.assets")
 LANGUAGES = {
     BUILD: {
+        "en": (8077908, 4150541, "3f86abf5f60e4b30e7e55bb8111ab6ca09e9226be742a972d331b1b70e735ca2"),
+        "ru": (1169308, 6466133, "91038ea56a2add9606e1fe31ccf1ee7e27881d69d029604c2f387a7e8e0f2aff"),
+    },
+    NOV28_BUILD: {
         "en": (8212652, 4054034, "76cb8140dd4604e74c14770a1a21ea8d51f93d10ffeaea186b978a53b85f17d6"),
         "ru": (1351596, 6320820, "d85e74b594a8081c54f643dd0dd833ec772c1a182400d6a7bd389a73995e4a28"),
     },
@@ -58,7 +63,8 @@ LANGUAGES = {
         "ru": (1257820, 5939182, "0ed08d09f1ad61a8a4777584a2bfd6368d58b26d6c9dcf1017886e64c4da0736"),
     },
 }
-XML_HASH = "d4aa3fa9c02d761a11e70dabb7dcd5dd643af5d772ea1b4307403935cce17061"
+XML_HASH = "512aeb5ce5adc1f80682d5cc9c0fc6a8005e1bb057ae16d3080576b3e020ef61"
+ARCHIVE_XML_HASH = "d4aa3fa9c02d761a11e70dabb7dcd5dd643af5d772ea1b4307403935cce17061"
 V1_XML = "ea80a26f85d54e6f1c7ca3e83ba607a41502d7f903e5cb7047e22048e5aa8314"
 V1_2_XML = "1936bf8b50353cbf81bd7b64616bc372e259465bbbc9fcc73e02d2719ede31aa"
 V122_OUTPUT = {
@@ -82,13 +88,13 @@ ECONOMY_CLEAN = "2e15a7bc4c6487150aeecb6f842b8f69e0ff09c2c74986a8453104ee23f2261
 NOV26_XML = "76a61af6ed6edc34e00b5662c490dc297605613bfe5cf3caed7849cd9be50616"
 V127_OUTPUT = {LEGACY_BUILD: LEGACY_REVIEWED, PLANETARIUM_BUILD: PLANETARIUM_CLEAN,
              ECONOMY_BUILD: ECONOMY_CLEAN, NOV26_BUILD: NOV26_XML,
-             BUILD: "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"}
+             NOV28_BUILD: "1f67f385ebabe93dc432d787f27e78788c481835867430744265033a3907009b"}
 V128_OUTPUT = {
     LEGACY_BUILD: "94faa0e9ca10697ddfbc409638bd72913c0db6ac307a99f4b47da0d867c6185c",
     PLANETARIUM_BUILD: "c24962beea9e1d0e23fee3a97ae7ce9409e9516dc43c959c8b7def876c98a28a",
     ECONOMY_BUILD: "8cade2887c6bea2853fb8545b8fee92dd69c27250c5524c527efc72bd09fb4df",
     NOV26_BUILD: "294ee15d4a8d01d0d95f8496536c34d65464290fa5c7e6dd8328bec33faa87b6",
-    BUILD: "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae",
+    NOV28_BUILD: "f6fa86ed289c0563c846807247f30191b00f328d50b3cb45dfdc4ba2f78f2dae",
 }
 V129_XML = "c86c52b128585cd0bcea806223e7844f06e617889591e6bab2b96895f18b30d0"
 V129_OUTPUT = {
@@ -96,7 +102,7 @@ V129_OUTPUT = {
     PLANETARIUM_BUILD: "48b4506c010501a6eb8c695e29c877ca7b1792a0eb57032998de40350059a19f",
     ECONOMY_BUILD: "5665b20a88c6596b2b96e99bd4030ff8d1e27e0f2b21ec12116b4b8f33384247",
     NOV26_BUILD: "7d70970ae87d85d7618eb0ca16072341f5e8be044bae87f4339beda8dfe32d07",
-    BUILD: V129_XML,
+    NOV28_BUILD: V129_XML,
 }
 V1210_XML = "5fe1cf0c7dc5a2f284574ff5978b28d0cdc1e9d89a6b9de3487fcf422665dc68"
 V1210_OUTPUT = {
@@ -104,7 +110,7 @@ V1210_OUTPUT = {
     PLANETARIUM_BUILD: "df72219c6ef5363c85fb876eb503b9c54143acbee06812a5bcc66636108820cd",
     ECONOMY_BUILD: "8f2a9de4d7dc47cf9e370514cb44d8a702ff2294fc116409734df526b0c828ef",
     NOV26_BUILD: "271c71c6876261582a7d039419d9de94cd9e0660d645774400e5385ba5695de5",
-    BUILD: V1210_XML,
+    NOV28_BUILD: V1210_XML,
 }
 V1211_XML = "a638adf4fbe85d95d72661a1ea01fe034a8f0b3d4aa96f28784d60ad8610e658"
 V1211_OUTPUT = {
@@ -112,7 +118,7 @@ V1211_OUTPUT = {
     PLANETARIUM_BUILD: "42ae8ee02f3639b8c39b016151e347bcb9909e046586fe11ddef82447e06becb",
     ECONOMY_BUILD: "54999c08b0183ef942d501a2cb4cbce4392893619ec9e2c2500ea421aaf744cb",
     NOV26_BUILD: "a9768c2500a84e1a434b73737f268a23c25df69daa7b0732e0e6190703779aeb",
-    BUILD: V1211_XML,
+    NOV28_BUILD: V1211_XML,
 }
 V1212_XML = "fdbdbb53ef18a48b970dfe0b52afb9266f917ab0a4df5db8ae34443a5e66e928"
 V1212_OUTPUT = {
@@ -120,7 +126,7 @@ V1212_OUTPUT = {
     PLANETARIUM_BUILD: "ebd4612ff113f3e88f1a0ce29de46f2ea4ce2d8c5e5191ea3fcb119f23429f85",
     ECONOMY_BUILD: "a1effd43f89bdf537d8a22efdf41d4937f27f5edd0361d226716e55dc274b59f",
     NOV26_BUILD: "4c7af9b039d91c0f4e9124f153e7e9c09d3d072c0a03050fe2e8d0d2644a423c",
-    BUILD: V1212_XML,
+    NOV28_BUILD: V1212_XML,
 }
 V1213_XML = "ce55cacf21c346f8d0cd392de1bf22ccf95f0ce0b0cfa7836e10d29260b1c36a"
 V1213_OUTPUT = {
@@ -128,7 +134,7 @@ V1213_OUTPUT = {
     PLANETARIUM_BUILD: "efc7d14643c218732559abf3af6d1d0e1599eeed39c2c90f384aebed4bdfa976",
     ECONOMY_BUILD: "0cfcb8381c364acd011604e33fd2ac93b1893567e0f93423ebb3eba9ee44d8d9",
     NOV26_BUILD: "44d1f083e93dfb14e58a361e126002f7c0acd3fc946ba427b4537d34a8ca3738",
-    BUILD: V1213_XML,
+    NOV28_BUILD: V1213_XML,
 }
 V1214_XML = "e7c57e88dcb2cd4d428594f3d6aa7dad54312c743fbe42d8a02d0bf6001e4358"
 V1214_OUTPUT = {
@@ -136,7 +142,7 @@ V1214_OUTPUT = {
     PLANETARIUM_BUILD: "d4995fded97cac7c1f4c48b043325823b6b4abe4da1f58028293479b10350826",
     ECONOMY_BUILD: "2b2837dd704d0af8cae1ecbd21879e24121ca481ec458ee336551e651e1d4a16",
     NOV26_BUILD: "03de7cff13209f2691d1784631b7a38fafb5eef184c85a86cfd56d4cbc4e4bde",
-    BUILD: V1214_XML,
+    NOV28_BUILD: V1214_XML,
 }
 V1215_XML = "af898a44d49fab818aae296e04daa07af7bfb04b67e11ada559c8e48e34606f3"
 V1215_OUTPUT = {
@@ -144,7 +150,7 @@ V1215_OUTPUT = {
     PLANETARIUM_BUILD: "d902fc140c0f49183fce1d6b7cd55fdb499c6aade67870f50b68c35d953c1055",
     ECONOMY_BUILD: "d67e780596fab173845949e149e5d21f848681a5cf302438b870ad5a9aa9407b",
     NOV26_BUILD: "91087e283dc7c6540cd5f44f0e1dfc1a9342927463eca4857388230338985d08",
-    BUILD: V1215_XML,
+    NOV28_BUILD: V1215_XML,
 }
 V1216_XML = "19879da9b6142e1a03bd1eea9269bad648bb24e7e7498b7888cd25b584ff9f82"
 V1216_OUTPUT = {
@@ -152,7 +158,7 @@ V1216_OUTPUT = {
     PLANETARIUM_BUILD: "e08717be71f670eaf155e51cfbf5c00ba24f432c40ef6046a7323346bcfa1528",
     ECONOMY_BUILD: "bee819241b6d9209c04d0326d5e50646fee62914b3276b58958df8e6136c7436",
     NOV26_BUILD: "5eee7c112d581e4186b432581d465f5aa8fcc872711bdd16ff709b5d673e345c",
-    BUILD: V1216_XML,
+    NOV28_BUILD: V1216_XML,
 }
 V1217_XML = "e50fb804ece46a376836e0870b52a5b56db39583ea65e3f66785fe1ff793f421"
 V1217_OUTPUT = {
@@ -160,7 +166,7 @@ V1217_OUTPUT = {
     PLANETARIUM_BUILD: "96e2c3698112c12f772f4f843384bbe5fef0dda3909cf9abcf9d89f958d6c1a0",
     ECONOMY_BUILD: "04c41788760d5a6354c53e4f06240ad32ddeba521cf7cda4960b60620ee24606",
     NOV26_BUILD: "48bb0534323665004d5eff47bee187c62d310f49641f6055b0dfb3695487338e",
-    BUILD: V1217_XML,
+    NOV28_BUILD: V1217_XML,
 }
 V1218_XML = "8facfe105e8985edddb811a1b76dcb3907e350a1a34e4080af5ac55772e24b8d"
 V1218_OUTPUT = {
@@ -168,22 +174,23 @@ V1218_OUTPUT = {
     PLANETARIUM_BUILD: "964a3c96081526996bf6ae4118acee17b82ff5671ba1ad5b2c6679cbed3e6ffa",
     ECONOMY_BUILD: "52eb9e3634f4dbaebb7ffca90482c690072f9d530ab206f9a71680299f0f00ff",
     NOV26_BUILD: "d6aaf9bd7f2a0a06bd2f36f3370fe7b15919e9892c2b842cfa83863416fab920",
-    BUILD: V1218_XML,
+    NOV28_BUILD: V1218_XML,
 }
 RELEASE_XML = "7bdf45456af5556be53fbd3f0aea25ec5ed6bbd3ffc6a70a6f0813feec1db0c5"
 OUTPUT_XML = {
+    BUILD: "8b6687d0d5bbb841ef539e6114465f6ac506c69fb03544da9f877bff839eab83",
     LEGACY_BUILD: "9ab7953eedc3a2309902145f1202f83684ad657bb34c4a5516e14802fab5c82f",
     PLANETARIUM_BUILD: "c03ae13cee0c24a4f9ce233c5e3933936b5e8f2bce38108b2e9c29beba7d51c8",
     ECONOMY_BUILD: "67ab76f261483f8ce7b792292d1212f63c5edbd4b6ad180bf21c22c67d6878ba",
     NOV26_BUILD: "d4adca4fc8b54a7a9e6645ef74e6ae72318996ac5fb48a000fcd36f64f74e561",
-    BUILD: RELEASE_XML,
+    NOV28_BUILD: RELEASE_XML,
 }
 GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_BUILD], LEGACY_XML, LEGACY_REVIEWED,
                V128_OUTPUT[LEGACY_BUILD], V129_OUTPUT[LEGACY_BUILD], V1210_OUTPUT[LEGACY_BUILD], V1211_OUTPUT[LEGACY_BUILD], V1212_OUTPUT[LEGACY_BUILD], V1213_OUTPUT[LEGACY_BUILD], V1214_OUTPUT[LEGACY_BUILD], V1215_OUTPUT[LEGACY_BUILD], V1216_OUTPUT[LEGACY_BUILD], V1217_OUTPUT[LEGACY_BUILD], V1218_OUTPUT[LEGACY_BUILD], OUTPUT_XML[LEGACY_BUILD], V122_OUTPUT[PLANETARIUM_BUILD], V123_OUTPUT[PLANETARIUM_BUILD],
                PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], V1214_OUTPUT[PLANETARIUM_BUILD], V1215_OUTPUT[PLANETARIUM_BUILD], V1216_OUTPUT[PLANETARIUM_BUILD], V1217_OUTPUT[PLANETARIUM_BUILD], V1218_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
                V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], V1214_OUTPUT[ECONOMY_BUILD], V1215_OUTPUT[ECONOMY_BUILD], V1216_OUTPUT[ECONOMY_BUILD], V1217_OUTPUT[ECONOMY_BUILD], V1218_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], V1215_OUTPUT[NOV26_BUILD], V1216_OUTPUT[NOV26_BUILD], V1217_OUTPUT[NOV26_BUILD], V1218_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[BUILD], V128_OUTPUT[BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, V1215_XML, V1216_XML, V1217_XML, V1218_XML, RELEASE_XML)
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], V1215_OUTPUT[NOV26_BUILD], V1216_OUTPUT[NOV26_BUILD], V1217_OUTPUT[NOV26_BUILD], V1218_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[NOV28_BUILD], V128_OUTPUT[NOV28_BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, V1215_XML, V1216_XML, V1217_XML, V1218_XML, RELEASE_XML, OUTPUT_XML[BUILD])
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -208,8 +215,13 @@ def game_running():
     listing = subprocess.check_output([str(executable), "/fi", "imagename eq CrisisInTheKremlin2.exe", "/fo", "csv", "/nh"], creationflags=subprocess.CREATE_NO_WINDOW)
     return b"crisisinthekremlin2.exe" in listing.lower()
 
+def base_hash(build):
+    return XML_HASH if build == BUILD else ARCHIVE_XML_HASH
+
+
 def discover(game=None):
-    return game_paths.workshop(game, XML_HASH)
+    build, _ = language_data(game)
+    return game_paths.workshop(game, base_hash(build))
 
 def language_data(game=None, language="en"):
     folder = game if game is not None else game_paths.game_dir(RESOURCE)
@@ -223,8 +235,8 @@ def language_data(game=None, language="en"):
     raise ValueError("不支持此版本的游戏语言资源。支持的 Steam 构建为 " + " 和 ".join(LANGUAGES) + "。")
 
 def check_font_build(asset, build):
-    expected = {LEGACY_BUILD:font_patch.PREVIOUS, PLANETARIUM_BUILD:font_patch.INTERIM,
-                ECONOMY_BUILD:font_patch.ECONOMY, NOV26_BUILD:font_patch.NOV26, BUILD:font_patch.CURRENT}
+    expected = {BUILD:font_patch.REGIONS, LEGACY_BUILD:font_patch.PREVIOUS, PLANETARIUM_BUILD:font_patch.INTERIM,
+                ECONOMY_BUILD:font_patch.ECONOMY, NOV26_BUILD:font_patch.NOV26, NOV28_BUILD:font_patch.CURRENT}
     with asset.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     ensure(font_patch.asset_layout(digest) == expected[build],
@@ -339,6 +351,12 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     current = sha(xml)
     if current == expected:
         return xml
+    if build == BUILD:
+        ensure(current == XML_HASH and english is not None,
+               "此构建升级需新版工坊中文底包。请订阅 3523398274 并等待 Steam 下载完成。")
+        result = render_modern(xml, english)
+        ensure(sha(result) == expected, "新构建中文资源指纹不符。")
+        return result
     if current in GENERATIONS:
         ensure(GENERATIONS.index(current) < GENERATIONS.index(expected),
                "这是较新游戏构建的汉化；切回旧版游戏时，请先还原汉化，再安装对应版本。")
@@ -356,6 +374,8 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         return result
     # Preserve label revisions when upgrading offline from a preceding depot.
     for earlier_build, digest in OUTPUT_XML.items():
+        if earlier_build == BUILD:
+            continue
         if current in (digest, V1218_OUTPUT[earlier_build], V1217_OUTPUT[earlier_build], V1216_OUTPUT[earlier_build], V1215_OUTPUT[earlier_build], V1214_OUTPUT[earlier_build], V1213_OUTPUT[earlier_build], V1212_OUTPUT[earlier_build], V1211_OUTPUT[earlier_build], V1210_OUTPUT[earlier_build], V129_OUTPUT[earlier_build], V128_OUTPUT[earlier_build]):
             current = V127_OUTPUT[earlier_build]
             break
@@ -366,7 +386,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     same_depot_release = ((build == LEGACY_BUILD and current == LEGACY_XML)
                           or (build == PLANETARIUM_BUILD and current == PLANETARIUM_XML)
                           or (build == ECONOMY_BUILD and current == ECONOMY_XML))
-    recent = build in (NOV26_BUILD, BUILD)
+    recent = build in (NOV26_BUILD, NOV28_BUILD)
     if same_depot_release or (recent and current in (V125_XML, V126_XML)):
         result = xml
     elif current in (V122_OUTPUT.get(build), V123_OUTPUT.get(build)):
@@ -382,7 +402,7 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
         else:
             source = xml if current in (V123_OUTPUT[LEGACY_BUILD], LEGACY_XML) else legacy_text(xml)
             updates = read_json(HERE / "game1257.zh-CN.json")
-        if build in (ECONOMY_BUILD, NOV26_BUILD, BUILD) and not from_economy:
+        if build in (ECONOMY_BUILD, NOV26_BUILD, NOV28_BUILD) and not from_economy:
             for key in HOTFIX_REMOVED:
                 updates.pop(key, None)
             updates.update(read_json(HERE / "game1258.zh-CN.json"))
@@ -408,6 +428,35 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     result = review_detail_tooltips(result, build)
     ensure(sha(result) == expected, "生成的本版中文指纹不符。")
     return result
+
+
+def render_modern(workshop, english):
+    root = ET.fromstring(english)
+    original = leaf_nodes(root)
+    official_text = {key: node.text for key, node in original.items()}
+    community = leaf_nodes(ET.fromstring(workshop))
+    for key, node in original.items():
+        if key in community:
+            node.text = community[key].text
+    xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    xml = review_detail_tooltips(review_economy_tooltips(review_play_labels(xml)), BUILD)
+    root = ET.fromstring(xml)
+    nodes = leaf_nodes(root)
+    carry = read_json(HERE / "build27532544-carry.json")
+    for filename, keys in carry["tables"].items():
+        source = read_json(HERE / filename)
+        for key in keys:
+            nodes[key].text = source[key]
+    for key in carry["english"]:
+        nodes[key].text = official_text[key]
+    for key, replacements in carry["edits"].items():
+        text = nodes[key].text or ""
+        for start, end, replacement in reversed(replacements):
+            text = text[:start] + replacement + text[end:]
+        nodes[key].text = text
+    for key, translation in read_json(HERE / "build27532544.zh-CN.json").items():
+        nodes[key].text = translation
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def review_play_labels(xml):
@@ -699,7 +748,7 @@ def review_achievements_settings(xml, build):
     root = ET.fromstring(xml)
     root.find("achievements_window/session_no_game").text = "进入对局可查看已满足的条件"
     root.find("settings/language").text = "游戏语言"
-    if build == BUILD:
+    if build == NOV28_BUILD:
         root.find("settings/modif_level_table").text = "显示各级修正效果说明"
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
@@ -724,7 +773,9 @@ def render(base, build=LEGACY_BUILD, english=None):
     info = read_json(base / "info.json")
     ensure(info.get("id") == ORIGINAL_ID and info.get("modType") == "Translation", "所选目录不是支持的社区中文翻译。")
     xml = (base / "text.xml").read_bytes()
-    ensure(sha(xml) == XML_HASH, "社区中文基包版本不同，已停止，以免覆盖新译文。")
+    ensure(sha(xml) == base_hash(build), "社区中文基包版本不同，已停止，以免覆盖新译文。")
+    # The local translation mod uses no technology definitions.
+    info.pop("baseTechnologies", None)
     info["id"] = MOD
     info.pop("steamPublishedFileId", None)
     info["displayedName"] = "社区中文翻译 · 本地校订"
@@ -794,7 +845,7 @@ def verify_generation(folder, hashes):
             expected["text.xml"] = actual
     verify_files(folder, expected)
 
-def has_local_base(data_dir=None):
+def has_local_base(data_dir=None, build=None):
     """A settled installation can supply the base. The backend verifies it under its lock."""
     root = game_paths.user_data(data_dir)
     manifest = root / ".zhcn-coldwar-install.json"
@@ -803,7 +854,8 @@ def has_local_base(data_dir=None):
     ensure(manifest.is_file() and not reparse(manifest), "安装记录已被重定向。")
     state = read_json(manifest)
     return (state.get("format") == 1 and not state.get("pending_activation")
-            and state.get("files", {}).get("text.xml") in GENERATIONS
+            and state.get("files", {}).get("text.xml") in (
+                (OUTPUT_XML[BUILD],) if build == BUILD else GENERATIONS)
             and (root / "mods" / MOD).is_dir())
 
 def upgrade(folder, state_file, state, payload, hashes):
@@ -936,7 +988,7 @@ def run(args):
         if state is not None:
             ensure(state.get("format") == 1, "不能识别安装记录。")
         base = args.base
-        if base is None and has_local_base(root):
+        if base is None and has_local_base(root, build):
             verify_generation(folder, state["files"])
             payload = {name: (folder / name).read_bytes() for name in OWN_FILES}
             payload["text.xml"] = render_text(payload["text.xml"], build, english)

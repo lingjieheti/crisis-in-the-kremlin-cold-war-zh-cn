@@ -9,6 +9,7 @@ import game_paths
 FILE = Path("CrisisInTheKremlin2_Data/Managed/Assembly-CSharp.dll")
 SIGNATURE = Path("CrisisInTheKremlin2_Data/StreamingAssets/build.sig")
 SIGNATURES = {
+    "27532544": "17424b12dc5c3c4f1938091a9d1ce269b2d571e369487b56fecdb4547f7669ca",
     "26995703": "5a56716f867807f2f8ec3be95dc59179ee3886d720fde1a12d2fee519b4a6588",
     "26243566": "dca9b83cf8e1a410c163e14aa2086d520a47a526092d960e8605005923a04531",
     "26891377": "da9ae7e4877f0c69e833503ebb2731d3b64db82f1e4b7210af274241f09a67c7",
@@ -16,6 +17,7 @@ SIGNATURES = {
     "26977018": "84df489d12142391ccf0d92dcee698b15082d4c8d382cf81e39eca5c94517d5a",
 }
 ASSEMBLIES = {
+    "27532544": ("4c4733e37a3a54557171c863190c1fe358f326aacb7b5a0a321567c48f7cddb4", None),
     "26995703": ("72272a0cccd9a9814d69a8ca32744c0b9f80ab366831c5db45e16cc2730b3305", None),
     "26977018": ("038ba27628d1b79a63440ce3a12fc50977364340db472acfd3ab7aa492731eab", None),
     "26243566": ("1fbd571bbe4dec5cd49928d99c2358adcbe3d8cc21ece99b4508dd6820bfbfc2",

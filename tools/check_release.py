@@ -73,8 +73,31 @@ def check_coldwar(chars):
                 items[-1] += 1
         require(items == counts, f"Invalid in-game patch-note grouping in {key}: {items}")
     font = runpy.run_path(str(folder / "font_patch.py"))
-    delta = (folder / "font.bsdiff").read_bytes()
-    require(hashlib.sha256(delta).hexdigest() == font["DELTA_SHA"], "Cold War font delta hash mismatch")
+    for name, expected in (("font.bsdiff", font["DELTA_SHA"]),
+                           ("font-regions.bsdiff", font["REGIONS_DELTA_SHA"])):
+        check_font_delta(folder / name, expected)
+    regions = read_json(folder / "build27532544.zh-CN.json")
+    require(len(regions) >= 726, "Incomplete 1.2.5.9 translation")
+    for key, translation in regions.items():
+        require(re.fullmatch(r"(?:/[\w.-]+(?:\[\d+\])?)+", key), f"Invalid XML path: {key}")
+        chars.update(text_line(translation))
+    carry = read_json(folder / "build27532544-carry.json")
+    for filename, keys in carry["tables"].items():
+        require(Path(filename).name == filename, "Invalid translation file reference")
+        entries = read_json(folder / filename)
+        require(len(set(keys)) == len(keys) and all(isinstance(entries.get(key), str) for key in keys),
+                f"Invalid legacy translation reference: {filename}")
+    for key, spans in carry["edits"].items():
+        previous_end = 0
+        for begin, end, replacement in spans:
+            require(previous_end <= begin <= end and isinstance(replacement, str), f"Invalid edit span: {key}")
+            previous_end = end
+    print(f"Cold War: {len(patch)} base revisions, {len(current)} 1.2.5.7 entries, {len(hotfix)} 1.2.5.8 entries, "
+          "controller hints, country names, patch notes and font delta verified")
+
+def check_font_delta(path, expected):
+    delta = path.read_bytes()
+    require(hashlib.sha256(delta).hexdigest() == expected, "Cold War font delta hash mismatch")
     require(delta[:8] == b"BSDIFF40", "Unexpected font patch format")
     ctl_size, diff_size, total = [bsd_int(delta[i:i+8]) for i in (8, 16, 24)]
     require(0 < ctl_size < len(delta) and 0 < diff_size < len(delta) - 32 - ctl_size, "Invalid delta header")
@@ -90,8 +113,7 @@ def check_coldwar(chars):
         insertions += insert
     require((additions, insertions) == (len(diff), len(extra)) and additions + insertions == total,
             "Cold War font-delta streams do not reconstruct the declared byte count")
-    print(f"Cold War: {len(patch)} base revisions, {len(current)} 1.2.5.7 entries, {len(hotfix)} 1.2.5.8 entries, "
-          "controller hints, country names, patch notes and font delta verified")
+
 
 def check_revised_text():
     latest = read_json(GAMES/"coldwar/review-1.2.3.zh-CN.json")

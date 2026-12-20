@@ -59,13 +59,21 @@ def build(base_font, donor_font, xml=None):
     print(f'{len(targets)} glyphs, {len(set(targets)-set(original_map))} added. {len(payload)} bytes.')
     return payload
 
-def rebuild(game):
+def rebuild(game, regions=False):
     import bsdiff4
     asset = font_patch.asset_location(game)
     base = font_patch.font_payload(asset.read_bytes(), patched=False)
     font_patch.expect(font_patch.digest(DONOR.read_bytes()) == DONOR_SHA, '本项目的捐赠字形文件校验失败。')
     target = build(BytesIO(base), DONOR)
     font_patch.expect(font_patch.digest(target) == font_patch.NEW_FONT_SHA, '重建的字体指纹不符。')
+    if regions:
+        source = DONOR.with_name("RegionsDonorSC-Regular.ttf")
+        font_patch.expect(font_patch.digest(source.read_bytes()) == "a9d7beb5a1e0b1ea11413d16c2697a7cc1c834ec5cf844d62482f6937a795e16", "大区更新字形源校验失败。")
+        newer = build(BytesIO(target), source)
+        font_patch.expect(font_patch.digest(newer) == font_patch.REGIONS_FONT_SHA, "大区更新字体校验失败。")
+        delta = bsdiff4.diff(target, newer)
+        font_patch.expect(font_patch.digest(delta) == font_patch.REGIONS_DELTA_SHA, "大区更新差分校验失败。")
+        return delta
     data = bsdiff4.diff(base, target)
     font_patch.expect(font_patch.digest(data) == font_patch.DELTA_SHA, '重建的差分指纹不符。')
     return data
@@ -76,10 +84,11 @@ if __name__ == '__main__':
     cli.add_argument('--output', type=Path, help='new path for the reproduced font.bsdiff')
     cli.add_argument('custom', type=Path, nargs='*', metavar='FILE',
                      help='optional custom build: base_font donor_font xml output')
+    cli.add_argument('--regions', action='store_true', help='reproduce the additional font delta for build 27532544')
     args = cli.parse_args()
     try:
         if args.custom:
-            if len(args.custom) != 4 or args.game_dir or args.output:
+            if len(args.custom) != 4 or args.game_dir or args.output or args.regions:
                 cli.error('自定义构建需要依次传入基础字体、捐赠字体、文本 XML 和输出路径。')
             original, donor, xml, output = args.custom
             import bsdiff4
@@ -91,7 +100,7 @@ if __name__ == '__main__':
             if not args.output:
                 cli.error('请用 --output 指定一个新文件。')
             output = args.output
-            data = rebuild(args.game_dir)
+            data = rebuild(args.game_dir, args.regions)
         with output.open('xb') as stream:
             stream.write(data)
         print(font_patch.digest(data), output)
