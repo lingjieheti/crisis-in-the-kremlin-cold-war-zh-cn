@@ -41,6 +41,7 @@ internal static class ColdWarBatchFaction
         rect.anchorMax = searchRect.anchorMax;
         rect.pivot = searchRect.pivot;
         rect.anchoredPosition = searchRect.anchoredPosition - new Vector2(searchRect.rect.width + 286f, 0f);
+        ColdWarUnban.Attach(__instance, root, font, rect);
     }
 
     private static void Pick(PoliticsWindowController panel, Transform root, TMP_FontAsset font)

@@ -1,12 +1,12 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.4)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.5)
 
-## 玩家收益倍率 1.5.4
+## 玩家收益倍率 1.5.5
 
-本版适配 Steam 构建 27532544，恢复新游戏的倍率选择、法律贿赂、全员好感和改派按钮。旧存档保留原倍率，新开战役需在开局页重新选择。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
+本版新增「解禁党派」，可单独解除一个党派的禁令，也可一次解禁全部。旧存档保留原倍率，新开战役需在开局页重新选择。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.4/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，将旧模组文件夹备份到 `mods` 以外，再放入新版。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.5/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，将旧模组文件夹备份到 `mods` 以外，再放入新版。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
 
@@ -49,6 +49,12 @@
 在「政治家」页面，用派系、职务或姓名筛选人物，再点顶部「批量改派」。清空筛选时，会处理整份名单中符合改派条件的政治家。选择目标派系后，可以看到人数和总价。每人花费 100 政治点，已经同派的人自动跳过。余额不足或取消确认时，整批不执行。
 
 批量改派立即生效，保留人物当时的职务和政治局席位。被取缔的派系也可选择，菜单会标注「取缔中」。后续的派系禁令与人物剧情仍按游戏规则生效。
+
+### 解禁党派
+
+打开「政治家」页，点击「批量改派」左侧的「解禁党派」。名单仅显示当前被取缔的党派，不受政治家筛选影响。多党制下会同时显示党名和对应派系。点选一个党派，或在有多个目标时点「全部解禁」，核对后点「确认解禁」。取消不会改变禁令。
+
+此操作免费，关闭收益倍率时也能使用。它只解除当前禁令，保留人物好感、派系归属和职位，不触发原生「允许」操作附带的关系加成或剧情。议席显示由游戏按当前禁令重新计算。解禁后照常保存即可。政体变化或剧情仍可能重新取缔党派。单人和批量改派不会自动解禁。
 
 [源码、构建方法和项目依赖](player-gains/README.md)
 

@@ -70,8 +70,8 @@ internal static class ColdWarDirectFaction
                 Confirm(detail, state, character, from, type, ConspiracyUtils.GetFactionTrait(type).Value));
     }
 
-    internal static void ShowPicker(Transform parent, string name, TMP_FontAsset font, string title, string summary,
-        GameState state, List<ConspiracyType> options, Func<Traits, int> affected, Action<ConspiracyType> select)
+    internal static RectTransform CreatePicker(Transform parent, string name, TMP_FontAsset font,
+        string title, string summary, float width, float height)
     {
         var picker = new GameObject(name, typeof(RectTransform), typeof(Image));
         var overlay = (RectTransform)picker.transform;
@@ -82,10 +82,18 @@ internal static class ColdWarDirectFaction
         var frame = new GameObject("FactionOptions", typeof(RectTransform), typeof(Image));
         var plate = (RectTransform)frame.transform;
         plate.SetParent(overlay, false);
-        plate.sizeDelta = new Vector2(532f, 360f);
+        plate.sizeDelta = new Vector2(width, height);
         frame.GetComponent<Image>().color = new Color32(58, 48, 34, 255);
-        MakeText(plate, "Heading", title, font, new Vector2(0f, 147f), new Vector2(494f, 38f), 28f);
-        MakeText(plate, "CurrentFaction", summary, font, new Vector2(0f, 100f), new Vector2(494f, 58f), 21f);
+        MakeText(plate, "Heading", title, font, new Vector2(0f, height / 2f - 33f), new Vector2(width - 38f, 38f), 28f);
+        MakeText(plate, "CurrentFaction", summary, font, new Vector2(0f, height / 2f - 80f), new Vector2(width - 38f, 58f), 21f);
+        return plate;
+    }
+
+    internal static void ShowPicker(Transform parent, string name, TMP_FontAsset font, string title, string summary,
+        GameState state, List<ConspiracyType> options, Func<Traits, int> affected, Action<ConspiracyType> select)
+    {
+        var plate = CreatePicker(parent, name, font, title, summary, 532f, 360f);
+        var picker = plate.parent.gameObject;
         for (int i = 0; i < options.Count; i++)
         {
             var type = options[i];
@@ -268,7 +276,7 @@ internal static class ColdWarDirectFaction
         rect.offsetMax = new Vector2(-inset, 0f);
     }
 
-    private static void Close(GameObject picker)
+    internal static void Close(GameObject picker)
     {
         picker.SetActive(false);
         UnityEngine.Object.Destroy(picker);

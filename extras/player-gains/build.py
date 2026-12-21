@@ -51,10 +51,11 @@ def build(game, destination, harmony, license_file):
                     str(HERE / "ColdWarLawBribes.cs"),
                     str(HERE / "ColdWarLawBribeButton.cs"), str(HERE / "ColdWarLawBribeText.cs"),
                     str(HERE / "ColdWarFactionConspiracies.cs"), str(HERE / "ColdWarMassBribe.cs"),
-                    str(HERE / "ColdWarDirectFaction.cs"), str(HERE / "ColdWarBatchFaction.cs")], check=True)
+                    str(HERE / "ColdWarDirectFaction.cs"), str(HERE / "ColdWarBatchFaction.cs"),
+                    str(HERE / "ColdWarUnban.cs")], check=True)
     manifest = dict(
         modType="CSharp", displayedName="玩家收益倍率", id=MOD_ID, minVersion="1.2.5", maxVersion="1.2.5",
-        description="开局可选 2–10 倍月收入、政治资本、科研和人物初始点数。转型和市场经济适配通胀。法律页支持一键贿赂，政治家页支持补满全员好感、单人改派和按筛选批量改派。",
+        description="开局可选 2–10 倍月收入、政治资本、科研和人物初始点数。转型和市场经济适配通胀。法律页支持一键贿赂，政治家页支持补满全员好感、单人改派、按筛选批量改派和解禁党派。",
         electionsInDemocracies=True, ordinaryEvents=True, dialogEvents=True, newspaperEvents=True,
         superEvents=True, crisisEvents=True, scienceDecisions=True, startDecisions=True, otherDecisions=True,
         scienceModificators=True, startModificators=True, otherModificators=True, disabledEvents=[],
