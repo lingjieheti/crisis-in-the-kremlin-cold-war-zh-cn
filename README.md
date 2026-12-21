@@ -20,7 +20,7 @@ v1.2.16 可在游戏内打开预算完整效果，并校订外交、科研和决
 
 如果成就卡仍是外文，可按游戏中的语言选项切换并重启。[成就显示设置](games/coldwar/README.md#选择简体中文)
 
-可选内容包括[玩家收益倍率模组和 28 张自定义头像](extras/README.md)，两项可以分别下载。
+可选内容可单独下载。[中国稳定度归零](extras/china-stability/README.md)仅对选定存档和后续进度生效。另有[玩家收益倍率模组和 28 张自定义头像](extras/README.md)。
 
 <details>
 <summary>从源码构建安装程序</summary>

@@ -58,6 +58,12 @@
 
 [源码、构建方法和项目依赖](player-gains/README.md)
 
+## 中国稳定度归零 1.0.0
+
+[下载模组和选档工具](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/china-stability-v1.0.0/coldwar-china-stability.zip) · [安装、使用与撤销](china-stability/README.md)
+
+把「中国状况」中的剧情稳定度固定为 0，仅对选定存档和由它继续保存的进度生效。苏联政体、内政、外交和收益倍率保持原样。可以独立安装，也可以和玩家收益倍率一起启用。
+
 ## 自定义头像
 
 [下载头像包](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.0.0/coldwar-portraits-28.zip)。28 张头像为 AI 生成的原创虚构人物，男女各 14 张，含电影写真、古典油画、二次元、复古漫画、科幻写实、装饰艺术和冷战人物肖像。

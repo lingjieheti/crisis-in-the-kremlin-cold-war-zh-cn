@@ -1,0 +1,12 @@
+{
+  "modType": "CSharp",
+  "displayedName": "中国稳定度归零",
+  "id": "local-china-stability-zero",
+  "minVersion": "1.2.5",
+  "maxVersion": "1.2.5",
+  "description": "只将标记过的存档及其后续进度中的中国剧情稳定度固定为 0。关闭模组可恢复游戏原有的计算规则。",
+  "dependencies": [],
+  "loadAfter": [
+    "coldwar-player-gains"
+  ]
+}
