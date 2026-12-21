@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ASSEMBLY_SHAS = {
     "33efdcf647c4fab3a180722a5fb8f41576fbb92e4b901b18c7de54bbe514c3f3",
     "6f4528de2063c45f5d7def2ecc6bb15bc9775a417440e5757bd6e0e04654608b",
+    "4c4733e37a3a54557171c863190c1fe358f326aacb7b5a0a321567c48f7cddb4",
 }
 HARMONY_SHA = "f07af11a0d62447e7e1b6e3fcf1e28fc75d9f8d1abf2d6ee79aabcdc4db43e88"
 MOD_ID = "coldwar-player-gains"

@@ -16,8 +16,11 @@ using HarmonyLib;
 [ModEntryPoint]
 public static class ColdWarPlayerGainsEntry
 {
-    private const string SupportedProgram = "33EFDCF647C4FAB3A180722A5FB8F41576FBB92E4B901B18C7DE54BBE514C3F3";
-    private const string SupportedHotfix = "6F4528DE2063C45F5D7DEF2ECC6BB15BC9775A417440E5757BD6E0E04654608B";
+    private static readonly string[] SupportedAssemblies = {
+        "33EFDCF647C4FAB3A180722A5FB8F41576FBB92E4B901B18C7DE54BBE514C3F3", // 27481091
+        "6F4528DE2063C45F5D7DEF2ECC6BB15BC9775A417440E5757BD6E0E04654608B", // 27499628
+        "4C4733E37A3A54557171C863190C1FE358F326AACB7B5A0A321567C48F7CDDB4", // 27532544
+    };
 
     [ModEntryPoint]
     public static void Initialize()
@@ -26,9 +29,9 @@ public static class ColdWarPlayerGainsEntry
         using (var original = File.OpenRead(typeof(GameState).Assembly.Location))
         {
             var digest = BitConverter.ToString(hash.ComputeHash(original)).Replace("-", "");
-            if (digest != SupportedProgram && digest != SupportedHotfix)
+            if (Array.IndexOf(SupportedAssemblies, digest) < 0)
             {
-                UnityEngine.Debug.LogWarning("Cold War player gain multiplier: unsupported game build.");
+                UnityEngine.Debug.LogWarning("Cold War player gain multiplier: unsupported game build. Assembly-CSharp SHA-256: " + digest);
                 return;
             }
         }

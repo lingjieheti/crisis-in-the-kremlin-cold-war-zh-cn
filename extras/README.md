@@ -1,12 +1,12 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.3)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.4)
 
-## 玩家收益倍率 1.5.3
+## 玩家收益倍率 1.5.4
 
-本版新增「批量改派」，并支持 Steam 1.2.5.9 的两次构建。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
+本版适配 Steam 构建 27532544，恢复新游戏的倍率选择、法律贿赂、全员好感和改派按钮。旧存档保留原倍率，新开战役需在开局页重新选择。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.3/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，再替换旧模组文件夹。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.4/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，将旧模组文件夹备份到 `mods` 以外，再放入新版。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
 
@@ -18,7 +18,7 @@
 
 现有存档沿用已选倍率，新规则从下一次月结生效。之前结算的月份按当时的账目显示。自由模式若启用了游戏自带的某项双倍，该项按原生双倍结算。
 
-模组适用于 Steam Windows **1.2.5.9（构建 27481091、27499628）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
+模组适用于 Steam Windows **1.2.5.9（构建 27481091、27499628、27532544）**，可以与简体中文汉化同时启用。启用后写出的存档会记录此模组，读取这些存档时需要继续启用。
 
 ### 转型经济与市场经济的通胀
 
