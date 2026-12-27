@@ -177,8 +177,9 @@ V1218_OUTPUT = {
     NOV28_BUILD: V1218_XML,
 }
 RELEASE_XML = "7bdf45456af5556be53fbd3f0aea25ec5ed6bbd3ffc6a70a6f0813feec1db0c5"
+V1220_REGIONS_XML = "8b6687d0d5bbb841ef539e6114465f6ac506c69fb03544da9f877bff839eab83"
 OUTPUT_XML = {
-    BUILD: "8b6687d0d5bbb841ef539e6114465f6ac506c69fb03544da9f877bff839eab83",
+    BUILD: "e18c0ec8300c428ebf9f080ccdb0a17a6b8bf0d9a91c595a00af8416bf7da548",
     LEGACY_BUILD: "9ab7953eedc3a2309902145f1202f83684ad657bb34c4a5516e14802fab5c82f",
     PLANETARIUM_BUILD: "c03ae13cee0c24a4f9ce233c5e3933936b5e8f2bce38108b2e9c29beba7d51c8",
     ECONOMY_BUILD: "67ab76f261483f8ce7b792292d1212f63c5edbd4b6ad180bf21c22c67d6878ba",
@@ -190,7 +191,7 @@ GENERATIONS = (V1_XML, V1_2_XML, V122_OUTPUT[LEGACY_BUILD], V123_OUTPUT[LEGACY_B
                PLANETARIUM_XML, PLANETARIUM_CLEAN, V128_OUTPUT[PLANETARIUM_BUILD], V129_OUTPUT[PLANETARIUM_BUILD], V1210_OUTPUT[PLANETARIUM_BUILD], V1211_OUTPUT[PLANETARIUM_BUILD], V1212_OUTPUT[PLANETARIUM_BUILD], V1213_OUTPUT[PLANETARIUM_BUILD], V1214_OUTPUT[PLANETARIUM_BUILD], V1215_OUTPUT[PLANETARIUM_BUILD], V1216_OUTPUT[PLANETARIUM_BUILD], V1217_OUTPUT[PLANETARIUM_BUILD], V1218_OUTPUT[PLANETARIUM_BUILD], OUTPUT_XML[PLANETARIUM_BUILD],
                V122_OUTPUT[ECONOMY_BUILD], V123_OUTPUT[ECONOMY_BUILD], ECONOMY_XML, ECONOMY_CLEAN,
                V128_OUTPUT[ECONOMY_BUILD], V129_OUTPUT[ECONOMY_BUILD], V1210_OUTPUT[ECONOMY_BUILD], V1211_OUTPUT[ECONOMY_BUILD], V1212_OUTPUT[ECONOMY_BUILD], V1213_OUTPUT[ECONOMY_BUILD], V1214_OUTPUT[ECONOMY_BUILD], V1215_OUTPUT[ECONOMY_BUILD], V1216_OUTPUT[ECONOMY_BUILD], V1217_OUTPUT[ECONOMY_BUILD], V1218_OUTPUT[ECONOMY_BUILD], OUTPUT_XML[ECONOMY_BUILD], V125_XML, V126_XML, NOV26_XML,
-               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], V1215_OUTPUT[NOV26_BUILD], V1216_OUTPUT[NOV26_BUILD], V1217_OUTPUT[NOV26_BUILD], V1218_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[NOV28_BUILD], V128_OUTPUT[NOV28_BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, V1215_XML, V1216_XML, V1217_XML, V1218_XML, RELEASE_XML, OUTPUT_XML[BUILD])
+               V128_OUTPUT[NOV26_BUILD], V129_OUTPUT[NOV26_BUILD], V1210_OUTPUT[NOV26_BUILD], V1211_OUTPUT[NOV26_BUILD], V1212_OUTPUT[NOV26_BUILD], V1213_OUTPUT[NOV26_BUILD], V1214_OUTPUT[NOV26_BUILD], V1215_OUTPUT[NOV26_BUILD], V1216_OUTPUT[NOV26_BUILD], V1217_OUTPUT[NOV26_BUILD], V1218_OUTPUT[NOV26_BUILD], OUTPUT_XML[NOV26_BUILD], V127_OUTPUT[NOV28_BUILD], V128_OUTPUT[NOV28_BUILD], V129_XML, V1210_XML, V1211_XML, V1212_XML, V1213_XML, V1214_XML, V1215_XML, V1216_XML, V1217_XML, V1218_XML, RELEASE_XML, V1220_REGIONS_XML, OUTPUT_XML[BUILD])
 HOTFIX_REMOVED = {"/system/save_resolution_question", "/ui/apply"}
 REGKEY = r"Software\Nostalgames\CrisisInTheKremlin2"
 PREF = "modsPrefsList_h752420768"
@@ -352,9 +353,11 @@ def render_text(xml, build=LEGACY_BUILD, english=None):
     if current == expected:
         return xml
     if build == BUILD:
-        ensure(current == XML_HASH and english is not None,
-               "此构建升级需新版工坊中文底包。请订阅 3523398274 并等待 Steam 下载完成。")
-        result = render_modern(xml, english)
+        if current != V1220_REGIONS_XML:
+            ensure(current == XML_HASH and english is not None,
+                   "此构建需要新版工坊中文底包。请订阅 3523398274 并等待 Steam 下载完成。")
+            xml = render_modern(xml, english)
+        result = review_doctrine_vote_labels(xml)
         ensure(sha(result) == expected, "新构建中文资源指纹不符。")
         return result
     if current in GENERATIONS:
@@ -456,6 +459,14 @@ def render_modern(workshop, english):
         nodes[key].text = text
     for key, translation in read_json(HERE / "build27532544.zh-CN.json").items():
         nodes[key].text = translation
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def review_doctrine_vote_labels(xml):
+    root = ET.fromstring(xml)
+    nodes = leaf_nodes(root)
+    for key, value in read_json(HERE / "build27532544-vote.zh-CN.json").items():
+        nodes[key].text = value
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
@@ -855,7 +866,7 @@ def has_local_base(data_dir=None, build=None):
     state = read_json(manifest)
     return (state.get("format") == 1 and not state.get("pending_activation")
             and state.get("files", {}).get("text.xml") in (
-                (OUTPUT_XML[BUILD],) if build == BUILD else GENERATIONS)
+                (V1220_REGIONS_XML, OUTPUT_XML[BUILD]) if build == BUILD else GENERATIONS)
             and (root / "mods" / MOD).is_dir())
 
 def upgrade(folder, state_file, state, payload, hashes):

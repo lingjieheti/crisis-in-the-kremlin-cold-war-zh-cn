@@ -1,6 +1,7 @@
 """Offline checks for Cold War's portable path discovery and font rebuild sources."""
 from pathlib import Path
 from argparse import Namespace
+from collections import Counter
 from contextlib import ExitStack
 import hashlib
 import importlib.util
@@ -36,6 +37,8 @@ class PortableBackendTests(unittest.TestCase):
                     self.assertEqual(patch.base_hash(build), expected)
             receipt.write_bytes(patch.json_bytes({"format": 1, "files": {"text.xml": "unknown"}}))
             self.assertFalse(patch.has_local_base(profile, patch.BUILD))
+            receipt.write_bytes(patch.json_bytes({"format": 1, "files": {"text.xml": patch.V1220_REGIONS_XML}}))
+            self.assertTrue(patch.has_local_base(profile, patch.BUILD))
 
     @unittest.skipUnless(os.environ.get("COLDWAR_TEST_REGIONS_GAME") and os.environ.get("COLDWAR_TEST_REGIONS_BASE"),
                          "requires current licensed game and workshop files")
@@ -52,10 +55,33 @@ class PortableBackendTests(unittest.TestCase):
         self.assertTrue(en.keys() <= zh.keys())
         for key, text in reviewed.items():
             self.assertEqual(zh[key], (text, en[key][1]))
+        for key, text in patch.read_json(HERE / "build27532544-vote.zh-CN.json").items():
+            self.assertEqual(zh[key], (text, en[key][1]))
+            self.assertEqual(Counter(audit.FORMAT.findall(text)), Counter(audit.FORMAT.findall(en[key][0])))
         self.assertIn("预算先支付进口支出", zh["/statistic_values_descs/GDP"][0])
         self.assertIn("逐渐接近上限", zh["/statistic_values_descs/GDP"][0])
         with self.assertRaisesRegex(ValueError, "工坊"):
             patch.render_text(b"incorrect workshop payload", build, english)
+
+    def test_doctrine_vote_labels_distinguish_individual_vote_and_costs(self):
+        labels = patch.read_json(HERE / "build27532544-vote.zh-CN.json")
+        root = patch.ET.Element("loc")
+        votes = patch.ET.SubElement(root, "doctrines_window")
+        patch.ET.SubElement(root, "uow")
+        for key in labels:
+            section, name = key[1:].split("/")
+            patch.ET.SubElement(root.find(section), name).text = "原译文"
+        patch.ET.SubElement(votes, "untouched", color="red").text = "原提示"
+        result = patch.ET.fromstring(patch.review_doctrine_vote_labels(patch.ET.tostring(root)))
+        self.assertEqual(result.findtext("doctrines_window/vote_points_total"),
+                         "该人物得分约 {0}（实际超过 {1} 才投赞成票）")
+        self.assertIn("{0:0}", result.findtext("doctrines_window/negotiate_vote_flips"))
+        self.assertEqual(result.findtext("doctrines_window/bribe_popup_header"), "贿赂该人物，争取其支持该类政策")
+        self.assertEqual(result.findtext("doctrines_window/stance_price_pp"), "政治资本成本 {0:+0;-0}%")
+        self.assertEqual(result.findtext("doctrines_window/stance_price_money"), "资金成本 {0:+0;-0}%")
+        self.assertIn("+{2}（仅此选项）", result.findtext("uow/politicConvincedToVoteForDoctrineVariant"))
+        untouched = result.find("doctrines_window/untouched")
+        self.assertEqual((untouched.text, untouched.attrib), ("原提示", {"color": "red"}))
 
     def test_budget_detail_links_have_independent_title_and_body(self):
         source = """<loc><expense_type><expense_type26>服务业投入</expense_type26></expense_type>

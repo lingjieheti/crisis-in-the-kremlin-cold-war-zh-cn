@@ -1,0 +1,14 @@
+{
+  "/doctrines_window/negotiate_button_header_once": "争取该人物本次投赞成票",
+  "/doctrines_window/negotiate_vote_flips": "谈判后约 {0:0} 分（实际超过 {1:0} 分才投赞成票）",
+  "/doctrines_window/bribe_popup_header": "贿赂该人物，争取其支持该类政策",
+  "/doctrines_window/stance_price_pp": "政治资本成本 {0:+0;-0}%",
+  "/doctrines_window/stance_price_money": "资金成本 {0:+0;-0}%",
+  "/doctrines_window/vote_header_for": "该人物投赞成票",
+  "/doctrines_window/vote_header_against": "该人物投反对票",
+  "/doctrines_window/vote_points_for": "加分项：{0}",
+  "/doctrines_window/vote_points_against": "扣分项：{0}",
+  "/doctrines_window/vote_points_total": "该人物得分约 {0}（实际超过 {1} 才投赞成票）",
+  "/doctrines_window/vote_part_multiplier": "，意识形态倾向权重 ×{0}",
+  "/uow/politicConvincedToVoteForDoctrineVariant": "该人物表决“{0} · {1}”时计入说服加分 +{2}（仅此选项）。"
+}

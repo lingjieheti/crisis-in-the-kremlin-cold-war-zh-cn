@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("克里姆林宫危机：冷战 简体中文汉化补丁")]
 [assembly: AssemblyProduct("克里姆林宫危机：冷战 简体中文汉化补丁")]
-[assembly: AssemblyVersion("1.2.20.0")]
+[assembly: AssemblyVersion("1.2.21.0")]
 
 // Startup and F5 only need two game markers and a Steam manifest.
 // Installation, verification and restoration always validate the target again in manage.py.
@@ -321,8 +321,8 @@ internal sealed class ActionButton : Button
 internal sealed class Installer : Form
 {
     private const string GameName = "克里姆林宫危机：冷战";
-    private const string Patch = "v1.2.20";
-    private const string Target = "支持游戏 1.2.5.6 – 1.2.5.8";
+    private const string Patch = "v1.2.21";
+    private const string Target = "支持游戏 1.2.5.6 – 1.2.5.9";
     private static readonly string[] Builds = { "27532544", "26995703", "26977018", "26955082", "26891377", "26243566" };
     private static readonly Color Accent = Color.FromArgb(54,87,144);
     private static readonly Color Night = Color.FromArgb(25,40,68);
