@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
@@ -271,52 +272,107 @@ internal sealed class Payload : IDisposable
     public void Dispose() { RemoveTemp(folder); }
 }
 
-// System-DPI-aware layout. Native controls stay keyboard and screen reader accessible.
+// Draw surfaces only. Buttons, fields, keyboard traversal and accessible roles stay native.
+internal static class Surface
+{
+    public static readonly bool Contrast = SystemInformation.HighContrast;
+    private static bool IsDark()
+    {
+        try
+        {
+            return object.Equals(Microsoft.Win32.Registry.GetValue(
+                @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "AppsUseLightTheme", 1), 0);
+        }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (System.Security.SecurityException) { return false; }
+        catch (IOException) { return false; }
+    }
+    public static readonly bool Dark = !Contrast && IsDark();
+    public static Color Tone(int light, int dark, Color contrast)
+    {
+        return Contrast ? contrast : Color.FromArgb((Dark ? dark : light) | unchecked((int)0xff000000));
+    }
+    public static readonly Color Page = Tone(0xf3f4f8, 0x19191c, SystemColors.Window);
+    public static readonly Color Panel = Tone(0xffffff, 0x262629, SystemColors.Window);
+    public static readonly Color Field = Tone(0xf1f2f6, 0x36363a, SystemColors.Control);
+    public static readonly Color Ink = Tone(0x1d1d20, 0xf5f5f7, SystemColors.WindowText);
+    public static readonly Color Secondary = Tone(0x5e6069, 0xbdbdc6, SystemColors.WindowText);
+    public static readonly Color Line = Tone(0xdddfe5, 0x444449, SystemColors.WindowText);
+    public static readonly Color Link = Tone(0x075ec8, 0x73baff, SystemColors.HotTrack);
+    public static GraphicsPath Rounded(float x, float y, float w, float h, float radius)
+    {
+        float d = Math.Min(radius * 2, Math.Min(w, h));
+        var path = new GraphicsPath();
+        path.AddArc(x, y, d, d, 180, 90);
+        path.AddArc(x+w-d, y, d, d, 270, 90);
+        path.AddArc(x+w-d, y+h-d, d, d, 0, 90);
+        path.AddArc(x, y+h-d, d, d, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+}
+
 internal sealed class ActionButton : Button
 {
     public Color Ink;
-    public bool Primary, Quiet;
+    public bool Primary, Quiet, Disclosure, Expanded;
     private bool hot, down;
     public ActionButton()
     {
-        FlatStyle = FlatStyle.Flat;
+        FlatStyle = Surface.Contrast ? FlatStyle.System : FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         Cursor = Cursors.Hand;
         DoubleBuffered = true;
         UseMnemonic = false;
-        BackColor = Color.White;
     }
+    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); AccessibleName = Text; }
     protected override void OnMouseEnter(EventArgs e) { hot = true; base.OnMouseEnter(e); Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { hot = down = false; base.OnMouseLeave(e); Invalidate(); }
     protected override void OnMouseDown(MouseEventArgs e) { down = e.Button == MouseButtons.Left; base.OnMouseDown(e); Invalidate(); }
     protected override void OnMouseUp(MouseEventArgs e) { down = false; base.OnMouseUp(e); Invalidate(); }
+    protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Space) { down = true; Invalidate(); } base.OnKeyDown(e); }
+    protected override void OnKeyUp(KeyEventArgs e) { down = false; Invalidate(); base.OnKeyUp(e); }
+    protected override void OnLostFocus(EventArgs e) { down = false; base.OnLostFocus(e); Invalidate(); }
     protected override void OnPaint(PaintEventArgs e)
     {
-        if (SystemInformation.HighContrast) { base.OnPaint(e); return; }
+        if (Surface.Contrast) { base.OnPaint(e); return; }
         var g = e.Graphics;
         g.Clear(BackColor);
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         float s = g.DpiX / 96f;
-        var fill = Primary ? Ink : BackColor;
-        if (!Enabled) fill = Primary ? Color.FromArgb(226,231,236) : BackColor;
-        else if (down || hot || Focused)
-            fill = Primary ? ControlPaint.Dark(Ink, down ? .32f : .12f) : Color.FromArgb(237,241,245);
-        var line = Quiet || Primary ? fill : Color.FromArgb(206,215,224);
-        var fg = Enabled ? (Primary ? Color.White : Ink) : Color.FromArgb(111,124,137);
-        using (var shape = new System.Drawing.Drawing2D.GraphicsPath())
-        using (var brush = new SolidBrush(fill))
-        using (var pen = new Pen(line, Math.Max(1f, s)))
+        var fill = Primary ? Ink : Quiet ? BackColor : Surface.Tone(0xe5e7ee, 0x414147, SystemColors.Control);
+        if (!Enabled && !Quiet) fill = Surface.Tone(0xe6e7ec, 0x39393e, SystemColors.Control);
+        else if (Enabled && (down || hot))
+            fill = Primary ? ControlPaint.Dark(Ink, down ? .35f : .12f)
+                : down ? Surface.Tone(0xced4de, 0x57575e, SystemColors.Control)
+                       : Surface.Tone(0xdce2ec, 0x4c4c53, SystemColors.Control);
+        var fg = Enabled ? (Primary ? Color.White : Ink) : Surface.Secondary;
+        using (var shape = Surface.Rounded(3*s, 3*s, Width-6*s, Height-6*s, Height/2f))
+        using (var brush = new SolidBrush(fill)) g.FillPath(brush, shape);
+        var label = ClientRectangle;
+        if (Disclosure)
         {
-            float d = 16 * s, x = Width - d - s, y = Height - d - s;
-            shape.AddArc(s, s, d, d, 180, 90); shape.AddArc(x, s, d, d, 270, 90);
-            shape.AddArc(x, y, d, d, 0, 90); shape.AddArc(s, y, d, d, 90, 90);
-            shape.CloseFigure(); g.FillPath(brush, shape); g.DrawPath(pen, shape);
+            using (var pen = new Pen(fg, 1.8f*s))
+            {
+                pen.StartCap = pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
+                float x = 17*s, y = Height/2f, d = 4*s;
+                g.DrawLines(pen, Expanded ?
+                    new [] { new PointF(x-d,y-d/2),new PointF(x,y+d/2),new PointF(x+d,y-d/2) } :
+                    new [] { new PointF(x-d/2,y-d),new PointF(x+d/2,y),new PointF(x-d/2,y+d) });
+            }
+            label.X += (int)(16*s);
+            label.Width -= (int)(16*s);
         }
-        TextRenderer.DrawText(g, Text, Font, ClientRectangle, fg, TextFormatFlags.HorizontalCenter |
+        TextRenderer.DrawText(g, Text, Font, label, fg, TextFormatFlags.HorizontalCenter |
             TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-        if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -5,-5), fg, fill);
+        if (Focused && ShowFocusCues)
+            using (var ring = Surface.Rounded(s, s, Width-2*s, Height-2*s, Height/2f))
+            using (var pen = new Pen(Surface.Link, 2*s)) g.DrawPath(pen, ring);
     }
 }
+
 
 internal sealed class Installer : Form
 {
@@ -327,9 +383,9 @@ internal sealed class Installer : Form
     private static readonly Color Accent = Color.FromArgb(54,87,144);
     private static readonly Color Night = Color.FromArgb(25,40,68);
     private static readonly Color Sun = Color.FromArgb(246,197,120);
-    private static readonly Color Ink = Color.FromArgb(27,42,57);
-    private static readonly Color Muted = Color.FromArgb(80,99,117);
-    private static readonly Color Paper = Color.FromArgb(244,247,250);
+    private static readonly Color Ink = Surface.Ink;
+    private static readonly Color Muted = Surface.Secondary;
+    private static readonly Color Paper = Surface.Panel;
     private readonly Payload payload;
     private readonly TextBox path = new TextBox(), journal = new TextBox();
     private readonly Label folderTitle, heading, version, edition, status, state, build;
@@ -356,7 +412,7 @@ internal sealed class Installer : Form
     private ActionButton ButtonFor(string text, Color ink, bool primary, bool quiet, int order)
     {
         var button = new ActionButton { Text = text, Ink = ink, ForeColor = ink, Primary = primary, Quiet = quiet,
-            Font = Type(primary ? 15f : 14f, primary), TabIndex = order, AccessibleName = text };
+            BackColor = Paper, Font = Type(primary ? 15f : 14f, primary), TabIndex = order, AccessibleName = text };
         Controls.Add(button);
         return button;
     }
@@ -366,56 +422,62 @@ internal sealed class Installer : Form
         this.payload = payload;
         AutoScaleMode = AutoScaleMode.None;
         Text = GameName + " · 汉化补丁";
-        BackColor = Color.White;
+        BackColor = Surface.Page;
         DoubleBuffered = true;
         StartPosition = FormStartPosition.CenterScreen;
         ShowIcon = false;
         using (var g = CreateGraphics()) scale = Math.Max(1f,g.DpiX / 96f);
         SuspendLayout();
         Font = Type(14, false);
-        ClientSize = new Size(Px(694), Px(452));
-        MinimumSize = SizeFromClientSize(new Size(Px(568),Px(438)));
-        edition = Caption("简体中文汉化   /   " + Patch, 13f, Sun, Night, true);
-        heading = Caption(GameName, 26f, Color.White, Night, true);
-        version = Caption(Target, 13f, Color.FromArgb(218,230,238), Night, false);
-        folderTitle = Caption("Steam 游戏目录", 15f, Ink, Color.White, true);
-        build = Caption("", 13f, Muted, Color.White, false);
+        ClientSize = new Size(Px(668), Px(436));
+        MinimumSize = SizeFromClientSize(new Size(Px(542),Px(422)));
+        edition = Caption("简体中文汉化  " + Patch, 13.5f, Muted, BackColor, false);
+        heading = Caption(GameName, 24f, Ink, BackColor, true);
+        version = Caption(Target, 13.5f, Muted, BackColor, false);
+        folderTitle = Caption("Steam 游戏目录", 15f, Ink, Paper, true);
+        build = Caption("", 13f, Muted, Paper, false);
         build.TextAlign = ContentAlignment.MiddleRight;
         path.ReadOnly = true;
-        path.BackColor = Paper;
-        path.ForeColor = Ink;
+        path.BackColor = Surface.Field;
+        path.ForeColor = Surface.Contrast ? SystemColors.ControlText : Ink;
         path.BorderStyle = BorderStyle.None;
         path.Font = Type(14f,false);
         path.AccessibleName = "Steam 游戏目录，支持拖入文件夹或按 Ctrl+V 粘贴路径";
         path.TabIndex = 0;
-        path.Enter += delegate { if (game != null) { path.Text = game; path.SelectAll(); } };
-        path.LostFocus += delegate { DisplayPath(); };
+        path.Enter += delegate { Invalidate(); if (game != null) { path.Text = game; path.SelectAll(); } };
+        path.LostFocus += delegate { Invalidate(); DisplayPath(); };
         path.SizeChanged += delegate { if (ready) DisplayPath(); };
         Controls.Add(path);
         browse = ButtonFor("选择目录…", Ink, false, false, 1);
-        scan = ButtonFor("重新检测", Accent, false, true, 2);
+        var tint = Surface.Contrast ? Ink : Surface.Dark ? Color.FromArgb(159,199,255) : Accent;
+        scan = ButtonFor("重新检测", tint, false, true, 2);
         tip.SetToolTip(scan, "重新查找 Steam 游戏目录 (F5)");
-        state = Caption("", 16f, Ink, Paper, true);
+        state = Caption("", 17f, Ink, Paper, true);
         status = Caption("", 14f, Muted, Paper, false);
         status.TextAlign = ContentAlignment.TopLeft;
         progress.Style = ProgressBarStyle.Marquee;
         progress.MarqueeAnimationSpeed = 28;
         progress.AccessibleName = "操作进行中";
         Controls.Add(progress);
-        install = ButtonFor("安装汉化", Accent, true, false, 3);
+        install = ButtonFor("安装汉化", Surface.Contrast ? Ink : Accent, true, false, 3);
         verify = ButtonFor("核验汉化", Ink, false, false, 4);
-        restore = ButtonFor("还原原版", Color.FromArgb(154,60,44), false, true, 5);
+        restore = ButtonFor("还原原版", Muted, false, true, 5);
+        install.BackColor = verify.BackColor = restore.BackColor = BackColor;
         details = ButtonFor("操作记录", Muted, false, true, 6);
-        copy = ButtonFor("复制记录", Accent, false, true, 8);
+        details.Disclosure = true;
+        copy = ButtonFor("复制记录", tint, false, true, 7);
+        tip.SetToolTip(details, "展开或收起本次操作记录 (Esc 收起)");
+        tip.SetToolTip(install, "安装后自动核验汉化文件");
+        tip.SetToolTip(restore, "还原本补丁修改的文件和设置");
         journal.Multiline = true;
         journal.ReadOnly = true;
         journal.ScrollBars = ScrollBars.Vertical;
         journal.Font = Type(13f,false);
         journal.ForeColor = Ink;
-        journal.BackColor = Color.White;
+        journal.BackColor = Paper;
         journal.BorderStyle = BorderStyle.None;
         journal.AccessibleName = "本次操作记录";
-        journal.TabIndex = 7;
+        journal.TabIndex = 8;
         Controls.Add(journal);
         journal.Visible = copy.Visible = false;
         browse.Click += async delegate { await ChooseFolder(); };
@@ -435,6 +497,13 @@ internal sealed class Installer : Form
         };
         KeyPreview = true;
         KeyDown += async delegate(object sender, KeyEventArgs e) {
+            if (expanded && e.KeyCode == Keys.Escape)
+            {
+                e.SuppressKeyPress = true;
+                ToggleDetails();
+                details.Focus();
+                return;
+            }
             if (busy) return;
             if (e.KeyCode == Keys.F5) { e.SuppressKeyPress = true; await Detect(null); }
             else if (e.Control && e.KeyCode == Keys.V && !journal.Focused)
@@ -474,6 +543,20 @@ internal sealed class Installer : Form
         ResumeLayout(true);
     }
 
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr handle, int attribute, ref int value, int size);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (Surface.Dark)
+        {
+            // DWMWA_USE_IMMERSIVE_DARK_MODE is ignored on older Windows versions.
+            int enabled = 1;
+            DwmSetWindowAttribute(Handle, 20, ref enabled, sizeof(int));
+        }
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing) { tip.Dispose(); flushLog.Dispose(); }
@@ -482,90 +565,131 @@ internal sealed class Installer : Form
 
     private void Place(Control c, int x, int y, int width, int height)
     {
-        c.SetBounds(Px(x),Px(y),Px(width),Px(height));
+        c.SetBounds(Px(x),Px(y + TopInset),Px(width),Px(height));
     }
     private int WidthUnits { get { return (int)Math.Round(ClientSize.Width / scale); } }
     private int HeightUnits { get { return (int)Math.Round(ClientSize.Height / scale); } }
-    private int Footer { get { return HeightUnits - 69; } }
-    private int InfoBottom { get { return expanded ? 346 : Footer - 22; } }
+    private int Footer { get { return HeightUnits - 68 - 2 * TopInset; } }
+    private int TopInset { get { return expanded ? 0 : Math.Max(0, (HeightUnits - 470) / 2); } }
+    private int DisclosureTop { get { return expanded ? 298 : Footer - 57; } }
+    private int Inset { get { return Math.Max(24, (WidthUnits - 860) / 2); } }
     protected override void OnLayout(LayoutEventArgs e)
     {
         base.OnLayout(e);
-        if (!ready) return;
-        int w = WidthUnits, row = Footer;
-        Place(edition,30,16,248,22); Place(heading,29,40,300,40); Place(version,30,83,303,23);
-        Place(folderTitle,30,141,166,27);
-        Place(build,198,141,w-228,27);
-        Place(path,43,186,w-305,25);
-        Place(browse,w-245,174,117,44); Place(scan,w-122,174,94,44);
-        Place(state,55,253,w-239,27);
-        Place(status,55,287,w-107,InfoBottom-294);
-        Place(progress,w-174,260,123,10);
-        Place(details,23,row,89,42); Place(restore,114,row,90,42);
-        Place(verify,w-299,row,117,42); Place(install,w-172,row,142,42);
+        if (!ready || WindowState == FormWindowState.Minimized) return;
+        int x = Inset, r = WidthUnits - x, w = r - x;
+        int y = DisclosureTop;
+        Place(heading,x+94,21,w-94,41);
+        Place(edition,x+95,63,148,25);
+        Place(version,x+247,63,w-247,25);
+        Place(folderTitle,x+19,121,150,29);
+        Place(build,x+170,121,w-190,29);
+        Place(path,x+32,168,w-262,24);
+        Place(browse,r-213,156,113,46);
+        Place(scan,r-100,156,93,46);
+        Place(state,x+66,225,w-(busy ? 218 : 86),30);
+        Place(status,x+66,254,w-87,y-257);
+        Place(progress,r-138,235,118,9);
+        Place(details,x+12,y,112,42);
         if (expanded)
         {
-            Place(journal,32,361,w-175,Math.Max(34,row-383));
-            Place(copy,w-134,358,105,35);
+            Place(copy,r-129,y,121,44);
+            Place(journal,x+21,y+49,w-42,Footer-y-77);
         }
+        Place(restore,x-3,Footer,102,46);
+        Place(verify,r-260,Footer,116,46);
+        Place(install,r-141,Footer,144,46);
         Invalidate();
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        if (!ready) return;
+        if (!ready || WindowState == FormWindowState.Minimized) return;
         var g = e.Graphics;
-        g.ScaleTransform(scale,scale);
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        int w = WidthUnits;
-        using (var brush = new SolidBrush(Night)) g.FillRectangle(brush,0,0,w+2,122);
-        var save = g.Save();
-        g.SetClip(new Rectangle(335,0,w-335,122));
-        g.TranslateTransform(w-355,0);
-        PaintScenery(g);
-        g.Restore(save);
-        using (var fill = new SolidBrush(Paper))
-        using (var line = new Pen(Color.FromArgb(219,226,233)))
-        using (var mark = new SolidBrush(state.ForeColor))
+        g.ScaleTransform(scale, scale);
+        g.TranslateTransform(0, TopInset);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        int x = Inset, w = WidthUnits - 2*x;
+        using (var card = Surface.Rounded(x,110,w,Footer-122,19))
+        using (var field = Surface.Rounded(x+19,159,w-239,40,10))
+        using (var paper = new SolidBrush(Surface.Panel))
+        using (var gray = new SolidBrush(Surface.Field))
+        using (var line = new Pen(Surface.Line,1f / scale))
         {
-            g.FillRectangle(fill,30,175,w-284,42);
-            g.DrawRectangle(line,30,175,w-284,42);
-            g.FillRectangle(fill,30,238,w-60,InfoBottom-238);
-            g.FillRectangle(mark,30,238,4,InfoBottom-238);
-            g.DrawLine(line,30,Footer-13,w-30,Footer-13);
+            g.FillPath(paper,card);
+            g.DrawPath(line,card);
+            g.FillPath(gray,field);
+            if (path.Focused || Surface.Contrast)
+                using (var focus = new Pen(path.Focused ? Surface.Link : Surface.Line, 2))
+                    g.DrawPath(focus,field);
+            g.DrawLine(line,x+20,215,x+w-20,215);
+            g.DrawLine(line,x+20,DisclosureTop-2,x+w-20,DisclosureTop-2);
+        }
+        var save = g.Save();
+        g.TranslateTransform(x,20);
+        // Keep each game's illustration as a compact identifier beside the title.
+        using (var tile = Surface.Rounded(0,0,76,76,17))
+        using (var ground = new SolidBrush(Night))
+        {
+            g.FillPath(ground,tile);
+            g.SetClip(tile, CombineMode.Intersect);
+            PaintScenery(g);
+        }
+        g.Restore(save);
+        DrawStatus(g,x+37,247);
+    }
+
+    private int stateKind;
+    private void DrawStatus(Graphics g, int x, int y)
+    {
+        var ink = state.ForeColor;
+        using (var wash = new SolidBrush(Color.FromArgb(Surface.Dark ? 33 : 20, ink)))
+        using (var mark = new Pen(ink,2.3f))
+        {
+            mark.StartCap = mark.EndCap = LineCap.Round;
+            mark.LineJoin = LineJoin.Round;
+            if (!Surface.Contrast) g.FillEllipse(wash,x-18,y-18,36,36);
+            if (stateKind == 1)
+                g.DrawLines(mark,new [] {new Point(x-7,y), new Point(x-2,y+5), new Point(x+8,y-6)});
+            else if (stateKind == 2)
+            {
+                g.DrawLine(mark,x,y-7,x,y+1);
+                g.DrawLine(mark,x,y+6,x,y+6.3f);
+            }
+            else g.DrawArc(mark, x-8,y-8,16,16, -80, 265);
         }
     }
+
+
     private void PaintScenery(Graphics g)
     {
-        using (var disc = new SolidBrush(Sun))
-        using (var far = new SolidBrush(Color.FromArgb(64,Sun)))
-        using (var near = new SolidBrush(Accent))
-        using (var ridge = new SolidBrush(Night))
-        using (var tracery = new Pen(Color.FromArgb(85,Sun),1f))
+        using (var sky = new LinearGradientBrush(new Rectangle(0,0,76,76), Color.FromArgb(23,41,102), Color.FromArgb(146,183,241), 78f))
+        using (var highlight = new SolidBrush(Sun))
+        using (var mid = new SolidBrush(Color.FromArgb(54,82,135)))
+        using (var front = new SolidBrush(Color.FromArgb(17,31,74)))
         {
-            g.FillEllipse(disc,217,22,82,82);
-            g.DrawEllipse(tracery,205,10,106,106);
-            g.DrawEllipse(tracery,193,-2,130,130);
-            g.DrawLine(tracery,95,44,201,44);
-            g.DrawLine(tracery,143,50,166,50);
-            g.DrawLine(tracery,302,28,352,28);
-            g.FillPolygon(far,new Point[] {new Point(0,122),new Point(115,57),new Point(195,88),
-                new Point(310,52),new Point(365,78),new Point(365,124),new Point(0,124)});
-            g.FillRectangle(near,102,87,280,40);
-            for(int i=0;i<25;i++)g.FillRectangle(near,102+i*11,81,6,9);
+            g.FillRectangle(sky,0,0,76,76);
+            g.FillEllipse(highlight,38,10,29,29);
+            // Clock tower and crenellations at dusk
+            g.FillRectangle(mid,0,47,76,30);
+            for(int i=0;i<11;i++) g.FillRectangle(mid,i*7,43,4,5);
             for(int i=0;i<3;i++)
             {
-                int x=137+i*83, y=i==1 ? 55:72;
-                g.FillRectangle(ridge,x-14,y,28,66);
-                g.FillPolygon(ridge,new Point[]{new Point(x-17,y+2),new Point(x,y-35),new Point(x+17,y+2)});
-                g.DrawLine(tracery,x,y-36,x,y-42);
-                g.FillEllipse(disc,x-6,y+6,12,12);
-                g.FillRectangle(far,x-4,y+26,8,11);
+                int x=7+25*i, y=i==1 ? 35 : 51;
+                g.FillRectangle(front,x-9,y,18,37);
+                g.FillPolygon(front,new[] {new Point(x-11,y+1),new Point(x,y-25),new Point(x+11,y+1)});
+                g.FillRectangle(front,x-1,y-30,2,7);
+                g.FillEllipse(highlight,x-5,y-33,3,3);
+                if(i==1)
+                {
+                    g.FillEllipse(highlight,x-6,y+4,12,12);
+                    using (var needle = new Pen(Night,1.5f))
+                        g.DrawLines(needle,new [] {new Point(x,y+6),new Point(x,y+10),new Point(x+3,y+12)});
+                }
+                g.FillRectangle(mid,x-3,y+20,6,12);
             }
-            g.FillPolygon(ridge,new Point[] {new Point(0,122),new Point(95,108),new Point(178,119),
-                new Point(302,102),new Point(365,108),new Point(365,125),new Point(0,125)});
-            for (int i=0;i<4;i++) g.DrawLine(tracery,112+i*32,115-i*2,130+i*32,115-i*2);
+            g.FillRectangle(front,0,66,76,12);
         }
     }
 
@@ -580,10 +704,11 @@ internal sealed class Installer : Form
             var leaf = Path.GetFileName(game.TrimEnd('\\'));
             var prefix = root + "…\\";
             shown = prefix + leaf;
+            // A very long final component gets one ellipsis, never two adjacent ones.
             while (leaf.Length > 2 && MeasurePath(shown) > path.ClientSize.Width)
             {
                 leaf = leaf.Substring(char.IsSurrogatePair(leaf,0) ? 2 : 1);
-                shown = prefix + "…" + leaf;
+                shown = root + "…" + leaf;
             }
         }
         if (path.Text != shown) path.Text = shown;
@@ -600,14 +725,14 @@ internal sealed class Installer : Form
         var working = Screen.FromControl(this).WorkingArea;
         if (WindowState == FormWindowState.Normal && expanded)
         {
-            Height = Math.Min(working.Height, Math.Max(Height, SizeFromClientSize(new Size(Px(568),Px(553))).Height));
+            Height = Math.Min(working.Height, Math.Max(Height, SizeFromClientSize(new Size(Px(542),Px(594))).Height));
             if (Bottom > working.Bottom) Top = Math.Max(working.Top,working.Bottom-Height);
         }
-        MinimumSize = SizeFromClientSize(new Size(Px(568),Px(expanded ? 498 : 438)));
+        MinimumSize = SizeFromClientSize(new Size(Px(542),Px(expanded ? 502 : 422)));
         if (expanded) compactHeight = WindowState == FormWindowState.Normal ? y : 0;
         else if (WindowState == FormWindowState.Normal && compactHeight > 0) Height = compactHeight;
         details.Text = expanded ? "收起记录" : "操作记录";
-        details.AccessibleName = details.Text;
+        details.Expanded = expanded;
         journal.Visible = copy.Visible = expanded;
         PerformLayout();
         if (expanded) RefreshLog();
@@ -628,8 +753,10 @@ internal sealed class Installer : Form
     }
     private void SetState(string title, string message, int kind)
     {
+        stateKind = kind;
         state.Text = title;
-        state.ForeColor = kind == 1 ? Color.FromArgb(16,104,80) : kind == 2 ? Color.FromArgb(147,75,17) : Ink;
+        state.ForeColor = kind == 1 ? Surface.Tone(0x116448, 0x74e3b3, Ink) :
+            kind == 2 ? Surface.Tone(0x914508, 0xffc276, Ink) : Ink;
         status.Text = message;
         tip.SetToolTip(status,message);
         Log(title + "   " + message);
@@ -640,7 +767,12 @@ internal sealed class Installer : Form
         busy = active;
         install.Enabled = restore.Enabled = verify.Enabled = !active && game != null;
         browse.Enabled = scan.Enabled = !active;
+        // With no Steam directory, choosing one is the only way to proceed.
+        browse.Primary = !active && game == null;
+        browse.Ink = browse.Primary && !Surface.Contrast ? Accent : Ink;
+        browse.Invalidate();
         progress.Visible = active;
+        if (ready) PerformLayout();
         if (!active && expanded) { flushLog.Stop(); RefreshLog(); }
     }
     private async Task Detect(string selected)
@@ -667,11 +799,11 @@ internal sealed class Installer : Form
             Log(build.Text);
             if (local == "unknown") SetState("已找到游戏，构建号未知","安装前会检查游戏文件。已有汉化可先点「核验汉化」。",2);
             else if (Array.IndexOf(Builds,local) < 0) SetState("游戏版本与适配版本不同","安装前会核对文件，请留意兼容性提示。",2);
-            else SetState("游戏版本匹配","请先退出游戏。已安装汉化时，可先核验文件。",1);
+            else SetState("游戏版本匹配","请先退出游戏，再安装汉化。已安装过可直接核验。",1);
         }
         catch (Exception ex)
         {
-            path.Text = "拖入文件夹，或按 Ctrl+V 粘贴路径";
+            path.Text = "拖入文件夹或按 Ctrl+V 粘贴路径";
             SetState("请选择游戏目录", ex.Message.StartsWith("未找到游戏。",StringComparison.Ordinal)
                 ? "未找到游戏。请先在 Steam 安装，或点「选择目录」指定位置。" : ex.Message, 2);
         }
