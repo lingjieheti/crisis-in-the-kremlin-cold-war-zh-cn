@@ -1,14 +1,23 @@
 # 冷战可选内容
 
-[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.5)
+[打开新版倍率模组发布页](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.6.0)
 
-## 玩家收益倍率 1.5.5
+## 玩家收益倍率 1.6.0
 
-本版新增「解禁党派」，可单独解除一个党派的禁令，也可一次解禁全部。旧存档保留原倍率，新开战役需在开局页重新选择。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
+本版新增「一键贸易」和「批量合作」。新游戏和旧存档都能用，关闭收益倍率也可操作。旧存档保留原倍率，新开战役需在开局页重新选择。若游戏仍是 1.2.5.8 热修版（构建 26995703），请使用 [1.5.1 版模组](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/tag/extras-v1.5.1)。
 
-[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.5.5/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，将旧模组文件夹备份到 `mods` 以外，再放入新版。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
+[下载倍率模组 ZIP](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/extras-v1.6.0/coldwar-player-gains.zip)。解压后，把其中整个 `coldwar-player-gains` 文件夹放入游戏的 `mods` 目录。升级时先退出游戏，将旧模组文件夹备份到 `mods` 以外，再放入新版。Windows 默认路径是 `%USERPROFILE%\AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\mods`。在游戏的模组界面启用「玩家收益倍率」，再重启游戏。
 
 在「新游戏」页的「信息显示方式」下方，可打开「玩家收益倍率」并选择 **2–10 倍**。左右的加减按钮已加大。开启后中间按钮变为深绿色，标题下方的九格刻度对应 2–10 倍。新战役默认关闭，选定倍率随战役存档保存。倍率作用于本方每月的国库收入、政治资本正增量、科研产出和开局创建人物的初始可分配点数。
+
+### 一键贸易与批量合作
+
+在地图上点任意外国，打开国家面板的「经济」页。列表顶部的两个按钮会查找**当前所有符合条件的外国**，包括地图选区以外的国家。游戏原有的单国和多选操作仍可使用。
+
+- **一键贸易**只签新协定，跳过已有协定和不符合条件的国家。每国花费的储备和政治资本各为该国贸易权重的 3 倍。确认前可查看当前贸易量、新增权重和上限。超过上限时收益仍按游戏规则结算。
+- **批量合作**每次选一项。财政援助每国花费 10 储备，基建投资每国花费 25 储备，政治支持每国花费 25 政治资本。三项均为一次性操作，各自有 3 个月冷却期。基建投资和政治支持只对符合原版条件的附属国开放。
+- 确认框显示国家数量、费用和余额，可向下滚动查看完整名单。取消、没有目标或整批资源不足时都不会扣费。确认时会再次核对日期、目标和费用，条件变化后请重新点击。执行中如遇特殊事件或条件变化，可能提前停止，按实际执行的国家扣费。
+- 已签协定和冷却时间由游戏随存档保存。正常外交变化仍可能终止协定。下一次点击只处理当时可用的国家。
 
 ### 国库月结与预算显示
 

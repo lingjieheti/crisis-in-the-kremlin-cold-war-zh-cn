@@ -70,6 +70,7 @@ internal static class ColdWarPlayerGains
             ColdWarMassBribe.Install(patch);
             ColdWarDirectFaction.Install(patch);
             ColdWarBatchFaction.Install(patch);
+            ColdWarBatchDiplomacy.Install(patch);
             patch.Patch(Native(typeof(VariablesInfluenceUtils), "SetPolitPower"),
                 prefix: Hook("CapturePoliticalPower"), postfix: Hook("FinishPoliticalPower"));
             patch.Patch(Native(typeof(ResearchUtils), "ComputeSciencePointsOfThisTurn"),
