@@ -4,7 +4,7 @@
   "id": "local-china-stability-zero",
   "minVersion": "1.2.5",
   "maxVersion": "1.2.5",
-  "description": "只将标记过的存档及其后续进度中的中国剧情稳定度固定为 0。关闭模组可恢复游戏原有的计算规则。",
+  "description": "默认将新开局和已有存档的中国剧情稳定度锁定为 0。关闭模组并重启可恢复正常计算。可在 scope.txt 中改为仅对标记档生效。",
   "dependencies": [],
   "loadAfter": [
     "coldwar-player-gains"

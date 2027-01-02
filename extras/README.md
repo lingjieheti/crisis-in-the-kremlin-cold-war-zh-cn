@@ -58,11 +58,11 @@
 
 [源码、构建方法和项目依赖](player-gains/README.md)
 
-## 中国稳定度归零 1.0.0
+## 中国稳定度归零 1.1.0
 
-[下载模组和选档工具](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/china-stability-v1.0.0/coldwar-china-stability.zip) · [安装、使用与撤销](china-stability/README.md)
+[下载模组和选档工具](https://github.com/lingjieheti/crisis-in-the-kremlin-cold-war-zh-cn/releases/download/china-stability-v1.1.0/coldwar-china-stability.zip) · [安装、使用与撤销](china-stability/README.md)
 
-把「中国状况」中的剧情稳定度固定为 0，仅对选定存档和由它继续保存的进度生效。苏联政体、内政、外交和收益倍率保持原样。可以独立安装，也可以和玩家收益倍率一起启用。
+启用后，新开局和旧存档的「中国状况」剧情稳定度都固定为 0，无需修改存档。要沿用旧版的选档范围，将模组目录中的 `scope.txt` 改为 `marked` 并重启游戏。可以独立安装，也可以和玩家收益倍率一起启用。
 
 ## 自定义头像
 

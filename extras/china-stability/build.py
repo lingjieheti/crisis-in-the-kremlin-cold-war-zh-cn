@@ -15,6 +15,10 @@ HARMONY_SHA = "8ac54fdf0fab257148d68bc744d67609b74554ee72a4f3452e32030eaad009c6"
 
 
 def build(game: Path, harmony: Path, output: Path):
+    if (HERE / "scope.txt").read_text("utf-8-sig").strip() != "all":
+        raise ValueError("The release must default to all campaigns")
+    if f'const string GameSha = "{GAME_SHA}";' not in (HERE / "ChinaStability.cs").read_text("utf-8"):
+        raise ValueError("Runtime and build checks must target the same game assembly")
     managed = game / "CrisisInTheKremlin2_Data/Managed"
     if hashlib.sha256((managed / "Assembly-CSharp.dll").read_bytes()).hexdigest() != GAME_SHA:
         raise ValueError("Expected the Windows game build 27532544")
@@ -45,7 +49,7 @@ def build(game: Path, harmony: Path, output: Path):
             bundle.write(dll, MOD + "/code.dll")
             bundle.write(lib, MOD + "/0Harmony.dll")
             bundle.write(HERE.parent / "player-gains/LICENSE-Harmony.txt", MOD + "/LICENSE-Harmony.txt")
-            for name in ("info.json", "icon.png"):
+            for name in ("info.json", "icon.png", "scope.txt"):
                 bundle.write(HERE / name, MOD + "/" + name)
             for name in ("Set-ChinaStability.cmd", "Set-ChinaStability.ps1", "README.md"):
                 bundle.write(HERE / name, name)

@@ -27,7 +27,7 @@ if (-not $Path) {
     Add-Type -AssemblyName System.Windows.Forms
     $picker = New-Object System.Windows.Forms.OpenFileDialog
     try {
-        $picker.Title = if ($Remove) { '选择要恢复原版中国稳定度计算的存档' } else { '选择要将中国稳定度固定为 0 的存档' }
+        $picker.Title = if ($Remove) { '选择要移除标记的存档' } else { '选择要添加标记的存档' }
         $picker.Filter = '冷战存档 (*.citk2save)|*.citk2save'
         $picker.InitialDirectory = Join-Path $env:USERPROFILE 'AppData\LocalLow\Nostalgames\CrisisInTheKremlin2\saved_games'
         if ($picker.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
@@ -107,7 +107,8 @@ try {
     if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
 }
 
-if ($Remove) { Write-Output '已移除标记，重新读档后恢复原版计算。' }
-else { Write-Output '已添加标记，启用中国稳定度归零模组后请重新读取此存档。' }
+if ($Remove) { Write-Output '已移除标记。' }
+else { Write-Output '已添加标记。' }
+Write-Output '标记仅在 scope.txt 设为 marked 时生效。使用 all 时，所有战役的中国稳定度都会归零。'
 Write-Output "存档  $($file.FullName)"
 Write-Output "备份  $backup"
